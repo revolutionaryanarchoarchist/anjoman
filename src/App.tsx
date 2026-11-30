@@ -1,0 +1,206 @@
+import { useCallback, useEffect, useState } from 'react';
+import { BendingGridCanvas } from './components/BendingGridCanvas';
+import { BlogPage } from './components/BlogPage';
+import { FacultyPage } from './components/FacultyPage';
+import { Header } from './components/Header';
+import { HomePage } from './components/HomePage';
+import { SITE_META } from './data/siteContent';
+import { Lang, Page, Theme } from './types/i18n';
+
+function getInitialLang(): Lang {
+  try {
+    return window.localStorage.getItem('lang') === 'en' ? 'en' : 'fa';
+  } catch {
+    return 'fa';
+  }
+}
+
+function getInitialTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage access issues
+  }
+  return 'light';
+}
+
+function getInitialPage(): Page {
+  if (typeof window !== 'undefined') {
+    const hash = window.location.hash.toLowerCase();
+    if (hash === '#/faculty' || hash === '#faculty') {
+      return 'faculty';
+    }
+    if (hash === '#/blog' || hash === '#blog') {
+      return 'blog';
+    }
+  }
+  return 'home';
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>(getInitialLang);
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [page, setPage] = useState<Page>(getInitialPage);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = lang;
+    root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    if (page === 'faculty') {
+      document.title =
+        lang === 'fa' ? 'اعضای هیئت علمی | انجمن فیزیک' : 'Faculty | Physics Society';
+    } else if (page === 'blog') {
+      document.title =
+        lang === 'fa' ? 'وبلاگ | انجمن فیزیک' : 'Blog | Physics Society';
+    } else {
+      document.title = SITE_META.title[lang];
+    }
+    try {
+      window.localStorage.setItem('lang', lang);
+    } catch {
+      // ignore storage access issues
+    }
+  }, [lang, page]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem('theme', theme);
+    } catch {
+      // ignore storage access issues
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#/faculty' || hash === '#faculty') {
+        setPage('faculty');
+      } else if (hash === '#/blog' || hash === '#blog') {
+        setPage('blog');
+      } else {
+        setPage('home');
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const handleToggleLang = useCallback(() => {
+    setLang((prev) => (prev === 'fa' ? 'en' : 'fa'));
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const handleNavigateFaculty = useCallback(() => {
+    setPage('faculty');
+    if (window.location.hash !== '#/faculty') {
+      window.history.pushState(null, '', '#/faculty');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleNavigateBlog = useCallback(() => {
+    setPage('blog');
+    if (window.location.hash !== '#/blog') {
+      window.history.pushState(null, '', '#/blog');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleNavigateHomeSection = useCallback(
+    (sectionId?: string) => {
+      const wasSubpage = page !== 'home';
+      setPage('home');
+      const targetHash = sectionId && sectionId !== 'top' ? `#${sectionId}` : '#top';
+      if (window.location.hash !== targetHash) {
+        window.history.pushState(null, '', targetHash);
+      }
+
+      const scrollToTarget = () => {
+        if (!sectionId || sectionId === 'top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+
+      if (wasSubpage) {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(scrollToTarget);
+        });
+      } else {
+        scrollToTarget();
+      }
+    },
+    [page]
+  );
+
+  return (
+    <>
+      <BendingGridCanvas theme={theme} />
+
+      <Header
+        lang={lang}
+        page={page}
+        onToggleLang={handleToggleLang}
+        onToggleTheme={handleToggleTheme}
+        onNavigateHomeSection={handleNavigateHomeSection}
+        onNavigateFaculty={handleNavigateFaculty}
+        onNavigateBlog={handleNavigateBlog}
+      />
+
+      <main id="top">
+        {page === 'faculty' ? (
+          <FacultyPage lang={lang} onNavigateHome={handleNavigateHomeSection} />
+        ) : page === 'blog' ? (
+          <BlogPage lang={lang} onNavigateHome={handleNavigateHomeSection} />
+        ) : (
+          <HomePage lang={lang} onNavigateFaculty={handleNavigateFaculty} />
+        )}
+      </main>
+
+      <footer className="site-footer">
+        <span>{SITE_META.footer[lang]}</span>
+        <div className="footer-links">
+          {page !== 'home' && (
+            <button
+              type="button"
+              className="faculty-back"
+              style={{ marginBottom: 0 }}
+              onClick={() => handleNavigateHomeSection('top')}
+            >
+              {lang === 'fa' ? 'صفحه‌ی اصلی' : 'Home'}
+            </button>
+          )}
+          {page !== 'faculty' && (
+            <button
+              type="button"
+              className="faculty-back"
+              style={{ marginBottom: 0 }}
+              onClick={handleNavigateFaculty}
+            >
+              {lang === 'fa' ? 'اعضای هیئت علمی' : 'Faculty Directory'}
+            </button>
+          )}
+          {page !== 'blog' && (
+            <button
+              type="button"
+              className="faculty-back"
+              style={{ marginBottom: 0 }}
+              onClick={handleNavigateBlog}
+            >
+              {SITE_META.nav.blog[lang]}
+            </button>
+          )}
+        </div>
+      </footer>
+    </>
+  );
+}

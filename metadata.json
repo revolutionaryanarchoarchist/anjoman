@@ -1,0 +1,6 @@
+{
+  "name": "Physics Society",
+  "description": "Bilingual student-run Physics Society website featuring an interactive lithium atom model, events, and a faculty directory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
