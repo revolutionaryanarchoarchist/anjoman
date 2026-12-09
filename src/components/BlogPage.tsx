@@ -5,9 +5,7 @@ import {
   ArrowRight,
   ExternalLink,
   FileText,
-  Mail,
   Search,
-  Send,
 } from 'lucide-react';
 import {
   BLOG_FILTERS,
@@ -16,8 +14,8 @@ import {
   BlogCategoryKey,
   BlogPost,
 } from '../data/blog';
-import { HOME_CONTENT } from '../data/siteContent';
 import { Lang } from '../types/i18n';
+import { LatexFormula, RichMathText } from './MathText';
 
 interface BlogPageProps {
   lang: Lang;
@@ -121,23 +119,27 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
                 </div>
 
                 <h1 className="blog-article-title">{activePost.title[lang]}</h1>
-                <p className="lead blog-article-excerpt">{activePost.excerpt[lang]}</p>
+                <p className="lead blog-article-excerpt">
+                  <RichMathText text={activePost.excerpt[lang]} />
+                </p>
 
                 {activePost.keyEquation && (
                   <div className="blog-equation-box">
                     <span className="blog-equation-label">
                       {BLOG_PAGE_COPY.equationLabel[lang]}
                     </span>
-                    <code className="blog-equation-code" dir="ltr">
-                      {activePost.keyEquation}
-                    </code>
+                    <div className="blog-equation-code" dir="ltr">
+                      <LatexFormula math={activePost.keyEquation} displayMode />
+                    </div>
                   </div>
                 )}
 
                 <div className="blog-article-body">
                   {activePost.body[lang].map((paragraph, idx) => (
                     <div key={idx} className="blog-article-chunk">
-                      <p>{paragraph}</p>
+                      <p>
+                        <RichMathText text={paragraph} />
+                      </p>
                       {idx === 1 && activePost.table && (
                         <div className="blog-table-wrap">
                           <table className="blog-table">
@@ -269,38 +271,42 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
             </section>
 
             <section className="page-section" style={{ paddingTop: 0 }}>
-              <div className="faculty-controls">
-                <div className="faculty-filters" role="group" aria-label="Blog category filter">
-                  {BLOG_FILTERS.map((filter) => (
-                    <button
-                      key={filter.key}
-                      type="button"
-                      className="faculty-filter-btn"
-                      aria-pressed={selectedCategory === filter.key}
-                      onClick={() => setSelectedCategory(filter.key)}
-                    >
-                      {filter.label[lang]}
-                    </button>
-                  ))}
-                </div>
+              {BLOG_POSTS.length > 1 && (
+                <>
+                  <div className="faculty-controls">
+                    <div className="faculty-filters" role="group" aria-label="Blog category filter">
+                      {BLOG_FILTERS.map((filter) => (
+                        <button
+                          key={filter.key}
+                          type="button"
+                          className="faculty-filter-btn"
+                          aria-pressed={selectedCategory === filter.key}
+                          onClick={() => setSelectedCategory(filter.key)}
+                        >
+                          {filter.label[lang]}
+                        </button>
+                      ))}
+                    </div>
 
-                <div className="faculty-search-wrap">
-                  <Search size={16} className="faculty-search-icon" aria-hidden="true" />
-                  <input
-                    type="search"
-                    className="faculty-search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={BLOG_PAGE_COPY.searchPlaceholder[lang]}
-                    aria-label={BLOG_PAGE_COPY.searchPlaceholder[lang]}
-                  />
-                </div>
-              </div>
+                    <div className="faculty-search-wrap">
+                      <Search size={16} className="faculty-search-icon" aria-hidden="true" />
+                      <input
+                        type="search"
+                        className="faculty-search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={BLOG_PAGE_COPY.searchPlaceholder[lang]}
+                        aria-label={BLOG_PAGE_COPY.searchPlaceholder[lang]}
+                      />
+                    </div>
+                  </div>
 
-              <p className="faculty-count">
-                <span className="tabular-nums">{formatNumber(filteredPosts.length, lang)}</span>{' '}
-                {BLOG_PAGE_COPY.countLabel[lang]}
-              </p>
+                  <p className="faculty-count">
+                    <span className="tabular-nums">{formatNumber(filteredPosts.length, lang)}</span>{' '}
+                    {BLOG_PAGE_COPY.countLabel[lang]}
+                  </p>
+                </>
+              )}
 
               {filteredPosts.length === 0 ? (
                 <div className="card" style={{ textAlign: 'center', padding: '40px 24px' }}>
@@ -335,12 +341,14 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
                       </div>
 
                       <h2 className="blog-card-title">{post.title[lang]}</h2>
-                      <p className="blog-card-excerpt">{post.excerpt[lang]}</p>
+                      <p className="blog-card-excerpt">
+                        <RichMathText text={post.excerpt[lang]} />
+                      </p>
 
                       {post.keyEquation && (
-                        <code className="blog-card-equation" dir="ltr">
-                          {post.keyEquation}
-                        </code>
+                        <div className="blog-card-equation" dir="ltr">
+                          <LatexFormula math={post.keyEquation} />
+                        </div>
                       )}
 
                       <div className="blog-card-footer">
@@ -362,29 +370,6 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
                   ))}
                 </div>
               )}
-            </section>
-
-            <section className="page-section" style={{ paddingTop: 16 }}>
-              <div className="join">
-                <h2>{BLOG_PAGE_COPY.contributeBox.title[lang]}</h2>
-                <p>{BLOG_PAGE_COPY.contributeBox.body[lang]}</p>
-                <div className="btns">
-                  <a
-                    className="btn"
-                    href={HOME_CONTENT.telegramChannel.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Send size={15} aria-hidden="true" />
-                    <span>{BLOG_PAGE_COPY.contributeBox.telegramCta[lang]}</span>
-                    <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                  <a className="btn alt" href={`mailto:${HOME_CONTENT.contact.email}`}>
-                    <Mail size={15} aria-hidden="true" />
-                    <span>{BLOG_PAGE_COPY.contributeBox.emailCta[lang]}</span>
-                  </a>
-                </div>
-              </div>
             </section>
           </motion.div>
         )}

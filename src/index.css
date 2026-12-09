@@ -111,7 +111,7 @@ body {
   background-image:
     linear-gradient(var(--line) 1px, transparent 1px),
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 56px 56px;
+  background-size: 26px 26px;
   background-attachment: fixed;
   transition: background-color 0.25s, color 0.25s;
 }
@@ -411,8 +411,8 @@ p {
 
 .hero {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 48px;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 44px;
   align-items: center;
   min-height: min(80vh, 720px);
 }
@@ -451,6 +451,158 @@ p {
 .btn:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow);
+}
+
+/* Interactive Gravity Sandbox (embedded directly on background) */
+.sim-fullscreen-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.sim-wrap {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+  gap: 10px;
+}
+
+.sim-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: transparent;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sim-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-presets {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.sim-preset-btn {
+  font-family: var(--head);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--dim);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  padding: 7px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.sim-preset-btn:hover {
+  color: var(--ink);
+}
+
+.sim-preset-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.sim-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.sim-icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sim-speed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.sim-speed-label {
+  white-space: nowrap;
+}
+
+.sim-speed-label strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sim-speed input[type="range"] {
+  width: 84px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.sim-telemetry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--head);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.sim-hint {
+  max-width: 44ch;
+  margin-top: 2px;
+  opacity: 0.65;
 }
 
 /* Atom Model */
@@ -1350,15 +1502,26 @@ html[lang="fa"] .faculty-meta-row {
 
 .blog-card-equation {
   display: block;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--accent) 6%, var(--bg));
   border: 1px solid var(--line);
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--ink);
   overflow-x: auto;
-  white-space: nowrap;
+  overflow-y: hidden;
+  text-align: center;
+}
+
+.math-inline {
+  display: inline-block;
+  vertical-align: baseline;
+  unicode-bidi: isolate;
+  padding-inline: 2px;
+}
+
+.math-inline .katex {
+  font-size: 1.02em;
 }
 
 .blog-card-footer {
@@ -1442,11 +1605,15 @@ html[lang="fa"] .faculty-meta-row {
 }
 
 .blog-equation-code {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 15px;
+  font-size: 17px;
   color: var(--ink);
   overflow-x: auto;
-  white-space: nowrap;
+  overflow-y: hidden;
+  padding-block: 4px;
+}
+
+.blog-equation-code .katex-display {
+  margin: 0.25em 0;
 }
 
 .blog-article-body {
@@ -1709,6 +1876,9 @@ html[lang="fa"] .blog-article-body p {
 }
 
 @media (max-width: 480px) {
+  .sim-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .logo {
     gap: 8px;
   }

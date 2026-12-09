@@ -18,8 +18,8 @@ export const SITE_META = {
     contact: { en: 'Contact', fa: 'تماس با ما' },
   },
   footer: {
-    en: 'Student Physics Society. Built by students. Add your university name here.',
-    fa: 'انجمن فیزیک دانشجویی. ساخته‌شده توسط دانشجویان. نام دانشگاه را اینجا بنویسید.',
+    en: 'Student Physics Society. Built by students. Islamic Azad University, Central Tehran Branch.',
+    fa: 'انجمن فیزیک دانشجویی. ساخته‌شده توسط دانشجویان. دانشگاه آزاد اسلام واحد تهران مرکزی.',
   },
 } as const;
 
@@ -42,8 +42,8 @@ export const HOME_CONTENT = {
       fa: 'رویدادهای پیش رو',
     },
     atomHint: {
-      en: 'A lithium atom. Click an electron or the nucleus.',
-      fa: 'یک اتم لیتیم. روی یکی از الکترون‌ها یا روی هسته کلیک کنید.',
+      en: '3-body gravity simulation across the page. Click or drag anywhere on the grid to launch an orbiter.',
+      fa: 'شبیه‌ساز گرانش سه‌جسمی در سراسر صفحه. برای پرتاب سیاره‌ی جدید روی شبکه کلیک کنید یا بکشید.',
     },
   },
   about: {
@@ -94,32 +94,12 @@ export const HOME_CONTENT = {
   },
   events: {
     title: { en: 'Upcoming events', fa: 'رویدادهای پیش رو' },
-    items: [
-      {
-        date: { en: 'Nov 15', fa: '۱۵ آبان' },
-        title: { en: 'Black holes for everyone', fa: 'سیاه‌چاله‌ها برای همه' },
-        body: {
-          en: 'An intro talk with no background required.',
-          fa: 'سخنرانی مقدماتی بدون نیاز به پیش‌زمینه.',
-        },
-      },
-      {
-        date: { en: 'Nov 22', fa: '۲۲ آبان' },
-        title: { en: 'Problem night', fa: 'شب حل مسئله' },
-        body: {
-          en: 'Classical mechanics and special relativity, with pizza.',
-          fa: 'مکانیک کلاسیک و نسبیت خاص، با پیتزا.',
-        },
-      },
-      {
-        date: { en: 'Dec 6', fa: '۶ آذر' },
-        title: { en: 'Build-an-experiment workshop', fa: 'کارگاه ساخت آزمایش' },
-        body: {
-          en: 'Build your own accelerometer rig and collect data.',
-          fa: 'شتاب‌سنج خودتان را بسازید و داده بگیرید.',
-        },
-      },
-    ],
+    empty: { en: 'No upcoming events.', fa: 'در حال حاضر رویداد پیش رویی وجود ندارد.' },
+    items: [] as Array<{
+      date: BilingualText;
+      title: BilingualText;
+      body: BilingualText;
+    }>,
   },
   telegramChannel: {
     title: { en: 'Telegram Channel', fa: 'کانال تلگرام انجمن' },
@@ -164,7 +144,7 @@ export const HOME_CONTENT = {
       url: 'https://t.me/PhysicsSociety_Contact',
       cta: { en: 'Message on Telegram', fa: 'پیام در تلگرام' },
     },
-    email: 'physics.society@example.edu',
+    email: 'coordination@anjomanzarvan.ir',
     emailCard: {
       label: { en: 'Email', fa: 'ایمیل' },
       description: {

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Theme } from '../types/i18n';
+import { getGravityWells, subscribeGravityWells } from '../utils/gravityWells';
 
 interface BendingGridCanvasProps {
   theme: Theme;
@@ -19,37 +20,50 @@ export function BendingGridCanvas({ theme }: BendingGridCanvasProps) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
-    const S = 56;
-    const STEP = 14;
-    const SIG = 190;
-    const K = 0.16;
+    const S = 26;
+    const STEP = 5;
+    const R_MAX = 200;
+    const R2_MAX = R_MAX * R_MAX;
+    const PULL_K = 0.34;
+    const MAX_SHIFT = 44;
 
     let w = 0;
     let h = 0;
     let dpr = 1;
-    const cur = { x: -999, y: -999 };
-    const tgt = { x: -999, y: -999 };
-    let amt = 0;
-    let on = false;
-    let raf = 0;
-
-    function parseRgb(c: string): string {
-      const trimmed = c.trim();
-      if (trimmed[0] === '#') {
-        const hex =
-          trimmed.length === 4
-            ? `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`
-            : trimmed;
-        return `${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)}`;
-      }
-      return '47,91,234';
-    }
 
     function pt(x: number, y: number): [number, number] {
-      const dx = cur.x - x;
-      const dy = cur.y - y;
-      const s = Math.exp(-(dx * dx + dy * dy) / (2 * SIG * SIG)) * amt * K;
-      return [x + dx * s, y + dy * s];
+      if (reduce.matches) return [x, y];
+
+      const wells = getGravityWells();
+      if (wells.length === 0) return [x, y];
+
+      let sx = 0;
+      let sy = 0;
+
+      for (let k = 0; k < wells.length; k++) {
+        const well = wells[k];
+        const wx = well.x - x;
+        const wy = well.y - y;
+        const d2 = wx * wx + wy * wy;
+        if (d2 < R2_MAX) {
+          const t = 1 - d2 / R2_MAX;
+          const smooth = t * t * t;
+          const massFactor = Math.min(1.15, Math.pow(Math.max(well.m, 0.02), 0.35));
+          const strength = PULL_K * massFactor * smooth;
+          sx += wx * strength;
+          sy += wy * strength;
+        }
+      }
+
+      // Softly bound combined displacement so closely passing masses never invert or kink grid lines
+      const mag = Math.hypot(sx, sy);
+      if (mag > 0.001) {
+        const dampedMag = (MAX_SHIFT * mag) / (MAX_SHIFT + mag);
+        const ratio = dampedMag / mag;
+        return [x + sx * ratio, y + sy * ratio];
+      }
+
+      return [x, y];
     }
 
     function drawLines() {
@@ -77,14 +91,6 @@ export function BendingGridCanvas({ theme }: BendingGridCanvasProps) {
       ctx!.lineWidth = 1;
       ctx!.strokeStyle = cs.getPropertyValue('--line').trim();
       drawLines();
-      if (amt > 0.01) {
-        const rgb = parseRgb(cs.getPropertyValue('--accent'));
-        const g = ctx!.createRadialGradient(cur.x, cur.y, 0, cur.x, cur.y, SIG * 1.6);
-        g.addColorStop(0, `rgba(${rgb},${0.45 * amt})`);
-        g.addColorStop(1, `rgba(${rgb},0)`);
-        ctx!.strokeStyle = g;
-        drawLines();
-      }
     }
 
     function size() {
@@ -97,62 +103,15 @@ export function BendingGridCanvas({ theme }: BendingGridCanvasProps) {
       draw();
     }
 
-    function tick() {
-      cur.x += (tgt.x - cur.x) * 0.2;
-      cur.y += (tgt.y - cur.y) * 0.2;
-      amt += ((on ? 1 : 0) - amt) * 0.1;
-      draw();
-      const moving =
-        Math.abs(tgt.x - cur.x) > 0.3 ||
-        Math.abs(tgt.y - cur.y) > 0.3 ||
-        Math.abs((on ? 1 : 0) - amt) > 0.005;
-      raf = moving ? window.requestAnimationFrame(tick) : 0;
-    }
+    const unsubWells = subscribeGravityWells(draw);
 
-    function kick() {
-      if (!raf) raf = window.requestAnimationFrame(tick);
-    }
-
-    function move(e: PointerEvent) {
-      if (reduce.matches) return;
-      if (!on && amt < 0.01) {
-        cur.x = e.clientX;
-        cur.y = e.clientY;
-      }
-      on = true;
-      tgt.x = e.clientX;
-      tgt.y = e.clientY;
-      kick();
-    }
-
-    function off() {
-      on = false;
-      kick();
-    }
-
-    function onPointerUp(e: PointerEvent) {
-      if (e.pointerType !== 'mouse') off();
-    }
-
-    window.addEventListener('pointermove', move, { passive: true });
-    window.addEventListener('pointerdown', move, { passive: true });
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', off);
-    window.addEventListener('blur', off);
-    root.addEventListener('pointerleave', off);
     window.addEventListener('resize', size);
     darkMedia.addEventListener('change', draw);
 
     size();
 
     return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerdown', move);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', off);
-      window.removeEventListener('blur', off);
-      root.removeEventListener('pointerleave', off);
+      unsubWells();
       window.removeEventListener('resize', size);
       darkMedia.removeEventListener('change', draw);
     };

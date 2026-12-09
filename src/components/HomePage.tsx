@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, ExternalLink, Mail, Send } from 'lucide-react';
 import { HOME_CONTENT } from '../data/siteContent';
 import { Lang } from '../types/i18n';
-import { AtomModel } from './AtomModel';
+import { GravitySandbox } from './GravitySandbox';
 
 interface HomePageProps {
   lang: Lang;
@@ -46,7 +46,7 @@ export function HomePage({ lang, onNavigateFaculty }: HomePageProps) {
             </button>
           </div>
         </div>
-        <AtomModel lang={lang} />
+        <GravitySandbox lang={lang} />
       </section>
 
       <section className="page-section" id="about">
@@ -70,15 +70,21 @@ export function HomePage({ lang, onNavigateFaculty }: HomePageProps) {
 
       <section className="page-section" id="events">
         <h2>{HOME_CONTENT.events.title[lang]}</h2>
-        {HOME_CONTENT.events.items.map((ev, idx) => (
-          <div className="event" key={idx}>
-            <time>{ev.date[lang]}</time>
-            <div>
-              <h3>{ev.title[lang]}</h3>
-              <p>{ev.body[lang]}</p>
+        {HOME_CONTENT.events.items.length === 0 ? (
+          <p className="lead" style={{ marginBottom: 0 }}>
+            {HOME_CONTENT.events.empty[lang]}
+          </p>
+        ) : (
+          HOME_CONTENT.events.items.map((ev, idx) => (
+            <div className="event" key={idx}>
+              <time>{ev.date[lang]}</time>
+              <div>
+                <h3>{ev.title[lang]}</h3>
+                <p>{ev.body[lang]}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </section>
 
       <section className="page-section" id="telegram">
