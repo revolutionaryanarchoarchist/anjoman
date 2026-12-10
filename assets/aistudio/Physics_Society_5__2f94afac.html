@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Physics Society</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --ink:#15203b; --dim:#55617f;
+  --accent:#2f5bea; --accent2:#0e9aa7; --on-accent:#ffffff;
+  --line:#dde3f0; --ring:#b9c5e6;
+  --shadow:0 1px 2px rgba(20,32,60,.06),0 10px 28px rgba(20,32,60,.07);
+  --head:'IBM Plex Sans','Rubik',system-ui,sans-serif;
+  --display:'IBM Plex Sans','Rubik',system-ui,sans-serif;
+  --body:'Rubik',system-ui,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1220; --panel:#131b30; --ink:#e6ecfa; --dim:#9aa7c7;
+    --accent:#7aa2ff; --accent2:#46cdd9; --on-accent:#0c1220;
+    --line:#222c47; --ring:#34426b;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1220; --panel:#131b30; --ink:#e6ecfa; --dim:#9aa7c7;
+  --accent:#7aa2ff; --accent2:#46cdd9; --on-accent:#0c1220;
+  --line:#222c47; --ring:#34426b;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+html[lang="fa"]{--head:'IBM Plex Sans Arabic','Rubik',sans-serif;--body:'Rubik','Noto Naskh Arabic',sans-serif;--display:'IBM Plex Sans Arabic','Rubik',sans-serif}
+/* Persian heading sizes */
+html[lang="fa"] body{font-size:17px}
+html[lang="fa"] h1{font-size:clamp(34px,5.2vw,54px)}
+html[lang="fa"] h2{font-size:clamp(26px,3.6vw,36px)}
+html[lang="fa"] h3,html[lang="fa"] .event h3{font-size:20px}
+html[lang="fa"] nav a{font-size:15px}
+html[lang="fa"] .chip,html[lang="fa"] .btn{font-size:15px}
+html[lang="fa"] .card p{font-size:16px}
+html[lang="fa"] footer{font-size:15px}
+
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:calc(84px + env(safe-area-inset-top,0px));height:100%}
+body{
+  margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:var(--body);font-size:17px;line-height:1.65;
+  background-image:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;background-attachment:fixed;
+  transition:background-color .25s,color .25s;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+html[lang="fa"] body{line-height:1.8}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
+html.fx #bg{display:block}
+html.fx body{background-image:none}
+main,footer{position:relative;z-index:1}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+header{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.bar{max-width:1080px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-family:var(--head);font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;margin-inline-end:auto;letter-spacing:.01em}
+.logo{display:inline-flex;align-items:center;gap:12px}
+.logo .mark{flex:none;width:44px;height:44px}
+.mark .o ellipse{fill:none;stroke:var(--accent);stroke-width:1.8}
+.mark .nu{fill:var(--accent2)}
+.mark .el{fill:var(--ink)}
+.mark .el.b{fill:var(--accent2)}
+.mark circle{shape-rendering:geometricPrecision}
+.wm.en{font-family:'IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:21px;letter-spacing:.02em;line-height:1}
+.wm i{color:var(--accent);font-style:normal}
+.wm.fa i{margin-inline:.12em}
+.wm.fa{font-family:'IBM Plex Sans Arabic','Rubik',sans-serif;font-weight:700;font-size:23px;letter-spacing:0;line-height:1.1}
+html[lang="fa"] .wm.en,html:not([lang="fa"]) .wm.fa{display:none}
+.wmbox{display:grid;gap:5px;justify-items:start}
+.sub{font-family:var(--body);font-size:12px;line-height:1;letter-spacing:.04em;color:var(--dim)}
+.sub.fa{font-size:13px;letter-spacing:0}
+html[lang="fa"] .sub.en,html:not([lang="fa"]) .sub.fa{display:none}
+html[lang="fa"] .logo{font-weight:800;letter-spacing:0}
+nav{display:flex;gap:22px;flex-wrap:wrap;margin-inline-end:8px}
+nav a{font-size:15px;font-weight:500;text-decoration:none;color:var(--dim)}
+nav a:hover{color:var(--accent)}
+.chip{
+  font-family:var(--head);font-size:14px;font-weight:600;color:var(--ink);
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  height:38px;padding:0 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+}
+.chip:hover{border-color:var(--accent)}
+.chip.icon{width:38px;padding:0}
+.chip svg{width:18px;height:18px}
+
+section{max-width:1080px;margin:auto;padding:80px 20px}
+h1,h2,h3{font-family:var(--display);margin:0 0 16px;overflow-wrap:anywhere}
+h1{font-size:clamp(34px,5.2vw,56px);font-weight:700;line-height:1.12;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:700;line-height:1.2;letter-spacing:-.01em}
+h3{font-size:19px;font-weight:600;line-height:1.3}
+html[lang="fa"] h1,html[lang="fa"] h2,html[lang="fa"] h3{font-weight:700;letter-spacing:0}
+html[lang="fa"] h1{line-height:1.45}
+html[lang="fa"] h2,html[lang="fa"] h3{line-height:1.5}
+p{margin:0 0 16px;max-width:62ch}
+.lead{font-size:1.18em;color:var(--dim)}
+
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center;min-height:min(80vh,720px)}
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.btn{
+  font-family:var(--head);font-weight:600;font-size:15px;text-decoration:none;display:inline-block;
+  padding:12px 22px;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--on-accent);transition:transform .15s,box-shadow .15s;
+}
+.btn.alt{background:transparent;color:var(--accent)}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+
+/* atom */
+.atom{position:relative;width:min(340px,80vw);aspect-ratio:1;margin:auto;overflow:hidden}
+.ring{position:absolute;inset:14px;border:1.5px solid var(--ring);border-radius:50%}
+.ring.r2{transform:rotate(60deg) scaleY(.38)}
+.ring.r3{transform:rotate(-60deg) scaleY(.38)}
+.path{position:absolute;inset:14px;border-radius:50%}
+.path.p1{animation:spin 16s linear infinite}
+.path.p2{transform:rotate(60deg) scaleY(.38)}
+.path.p3{transform:rotate(-60deg) scaleY(.38)}
+.pin{position:absolute;inset:0}
+.p2 .pin{animation:spin 11s linear infinite}
+.p3 .pin{animation:spin 13s linear infinite reverse}
+.e{position:absolute;left:calc(50% - 6px);top:-6px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.e.alt{background:var(--accent2)}
+.nucleus{position:absolute;left:44%;top:44%;width:12%;height:12%;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 7px color-mix(in srgb,var(--accent2) 20%,transparent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.atomwrap{display:grid;justify-items:center;margin:auto}
+.hint{text-align:center;color:var(--dim);opacity:.3;font-size:14px;margin:12px 0 0;max-width:30ch}
+.path,.pin{pointer-events:none}
+.e,.nucleus{pointer-events:auto;cursor:pointer;border:0;padding:0;font:inherit}
+.e::after{content:"";position:absolute;inset:-22px;border-radius:50%}
+.p2 .e::after,.p3 .e::after{inset:-40px}
+.e:hover,.nucleus:hover{filter:brightness(1.15)}
+.e.sel{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 28%,transparent)}
+.e.alt.sel{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent2) 28%,transparent)}
+.nucleus.sel{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent2) 20%,transparent),0 0 0 12px color-mix(in srgb,var(--accent) 30%,transparent)}
+.pop{position:fixed;left:0;top:0;z-index:25;width:min(300px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px 14px;font-size:14px;line-height:1.55}
+.pop[hidden]{display:none}
+.pop .pt{font-family:var(--head);font-weight:600;font-size:16px;line-height:1.35;margin:0 0 8px;margin-inline-end:30px}
+.pop .row{margin:0 0 4px;max-width:none}
+.pop .row b{font-weight:500;color:var(--dim)}
+.pop .row b::after{content:":"}
+.pop .note{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px;max-width:none}
+.pop .fine{margin:8px 0 0;color:var(--dim);font-size:12px;opacity:.85;max-width:none}
+.pop .x{position:absolute;top:10px;inset-inline-end:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px;line-height:1;padding:0}
+.pop .x:hover{border-color:var(--accent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.card p{color:var(--dim);margin:0;font-size:16px}
+.event{display:grid;grid-template-columns:130px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.event time{font-family:var(--head);font-weight:600;color:var(--accent)}
+.event h3{margin-bottom:4px;font-size:18px}.event p{margin:0;color:var(--dim)}
+.join{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:44px 32px}
+footer{max-width:1080px;margin:auto;padding:32px 20px 48px;color:var(--dim);border-top:1px solid var(--line);font-size:15px}
+
+@media (min-width:1400px){body{font-size:18px}.bar,section,footer{max-width:1240px}}
+@media (max-width:760px){
+  html{scroll-padding-top:calc(128px + env(safe-area-inset-top,0px))}
+  .bar{padding:10px 16px;gap:10px}
+  nav{order:3;width:100%;justify-content:space-between;gap:6px 14px;margin:0}
+  section{padding:56px 16px}
+  .hero{grid-template-columns:1fr;min-height:0;padding-top:32px;gap:32px}
+  .event{grid-template-columns:1fr;gap:4px}
+  .join{padding:28px 20px}
+  footer{padding:24px 16px 40px}
+}
+@media (max-width:480px){
+  .btns{flex-direction:column}
+  .btn{text-align:center;width:100%}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="pop" id="pop" role="dialog" aria-labelledby="pop-t" hidden>
+  <button class="x" type="button" aria-label="Close">×</button>
+  <div class="pt" id="pop-t"></div>
+  <div id="pop-b"></div>
+</div>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="#top" aria-label="Physics Society">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <g class="o"><ellipse cx="24" cy="24" rx="21" ry="8"/><ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(120 24 24)"/></g>
+        <circle class="nu" cx="24" cy="24" r="5.5"/>
+        <circle class="el" cx="45" cy="24" r="2.8"/>
+        <circle class="el b" cx="13.5" cy="5.8" r="2.8"/>
+        <circle class="el" cx="13.5" cy="42.2" r="2.8"/>
+      </svg>
+      <span class="wmbox"><span class="wm en">PHYS<i>//</i>SOC</span><span class="wm fa" lang="fa">انجمن<i>//</i>فیزیک</span><span class="sub en">Tehran Central</span><span class="sub fa" lang="fa">تهران مرکز</span></span>
+    </a>
+    <nav>
+      <a href="#about" data-fa="درباره ما">About</a>
+      <a href="#do" data-fa="فعالیت‌ها">Activities</a>
+      <a href="#events" data-fa="رویدادها">Events</a>
+      <a href="#join" data-fa="عضویت">Join</a>
+    </nav>
+    <button class="chip icon" id="theme" type="button" aria-label="Toggle light and dark mode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+    <button class="chip" id="lang" type="button" aria-label="Switch language / تغییر زبان">فارسی</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1 data-fa="جهان را با هم رمزگشایی کنیم">Decode the universe, together.</h1>
+      <p class="lead" data-fa="انجمن فیزیک دانشجویی ما برای کسانی است که می‌خواهند بپرسند، محاسبه کنند و بسازند؛ از مکانیک کوانتومی تا کیهان‌شناسی.">We’re a student-run physics society for people who want to ask, calculate and build, from quantum mechanics to cosmology.</p>
+      <div class="btns">
+        <a class="btn" href="#join" data-fa="به ما بپیوند">Join the society</a>
+        <a class="btn alt" href="#events" data-fa="رویدادهای پیش رو">See upcoming events</a>
+      </div>
+    </div>
+    <div class="atomwrap"><div class="atom" role="group" aria-label="Lithium atom model">
+      <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="path p1"><div class="pin"><button type="button" class="e" data-k="e1" aria-label="Electron 1" aria-expanded="false"></button></div></div>
+      <div class="path p2"><div class="pin"><button type="button" class="e alt" data-k="e2" aria-label="Electron 2" aria-expanded="false"></button></div></div>
+      <div class="path p3"><div class="pin"><button type="button" class="e" data-k="e3" aria-label="Electron 3" aria-expanded="false"></button></div></div>
+      <button type="button" class="nucleus" data-k="n" aria-label="Nucleus" aria-expanded="false"></button>
+    </div>
+    <p class="hint" data-fa="یک اتم لیتیم. روی یکی از الکترون‌ها یا روی هسته کلیک کنید.">A lithium atom. Click an electron or the nucleus.</p>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 data-fa="درباره ما">Who we are</h2>
+    <p data-fa="ما گروهی از دانشجویان کارشناسی و ارشد هستیم که فیزیک را فراتر از کلاس درس دنبال می‌کنیم. هر کسی با هر رشته‌ای می‌تواند عضو شود؛ فقط کنجکاوی لازم است.">We’re a group of undergraduate and graduate students who chase physics beyond the lecture hall. Any major is welcome. All you need is curiosity.</p>
+    <p data-fa="جلسات ما رایگان و دوزبانه است و توسط خود اعضا برگزار می‌شود.">Our sessions are free, bilingual, and run by members for members.</p>
+  </section>
+
+  <section id="do">
+    <h2 data-fa="چه کار می‌کنیم">What we do</h2>
+    <div class="grid">
+      <div class="card"><h3 data-fa="سخنرانی‌های هفتگی">Weekly talks</h3><p data-fa="دانشجویان و استادان مهمان درباره‌ی موضوعات جذاب فیزیک صحبت می‌کنند.">Students and guest faculty present ideas from across modern physics.</p></div>
+      <div class="card"><h3 data-fa="شب‌های حل مسئله">Problem nights</h3><p data-fa="دور هم مسئله‌های سخت را حل می‌کنیم و برای المپیاد و امتحانات آماده می‌شویم.">We tackle hard problems as a team and prep for olympiads and exams.</p></div>
+      <div class="card"><h3 data-fa="کارگاه آزمایشگاهی">Lab workshops</h3><p data-fa="با آردوینو، حسگرها و تجهیزات ساده، آزمایش‌های واقعی می‌سازیم.">We build real experiments with Arduino, sensors and simple gear.</p></div>
+      <div class="card"><h3 data-fa="باشگاه مقاله">Paper club</h3><p data-fa="هر دو هفته یک مقاله‌ی پژوهشی را با هم می‌خوانیم و بحث می‌کنیم.">Every two weeks we read and pick apart a research paper together.</p></div>
+    </div>
+  </section>
+
+  <section id="events">
+    <h2 data-fa="رویدادهای پیش رو">Upcoming events</h2>
+    <div class="event"><time data-fa="۱۵ آبان">Nov 15</time><div><h3 data-fa="سیاه‌چاله‌ها برای همه">Black holes for everyone</h3><p data-fa="سخنرانی مقدماتی بدون نیاز به پیش‌زمینه.">An intro talk with no background required.</p></div></div>
+    <div class="event"><time data-fa="۲۲ آبان">Nov 22</time><div><h3 data-fa="شب حل مسئله">Problem night</h3><p data-fa="مکانیک کلاسیک و نسبیت خاص، با پیتزا.">Classical mechanics and special relativity, with pizza.</p></div></div>
+    <div class="event"><time data-fa="۶ آذر">Dec 6</time><div><h3 data-fa="کارگاه ساخت آزمایش">Build-an-experiment workshop</h3><p data-fa="شتاب‌سنج خودتان را بسازید و داده بگیرید.">Build your own accelerometer rig and collect data.</p></div></div>
+  </section>
+
+  <section id="join">
+    <div class="join">
+      <h2 data-fa="به ما بپیوند">Join the society</h2>
+      <p data-fa="عضویت رایگان است. یک ایمیل بفرستید تا شما را به گروه چت و فهرست پیام‌ها اضافه کنیم.">Membership is free. Send us an email and we’ll add you to our chat group and mailing list.</p>
+      <div class="btns"><a class="btn" href="mailto:physics.society@example.edu" data-fa="ارسال ایمیل">Email us</a></div>
+    </div>
+  </section>
+</main>
+
+<footer data-fa="انجمن فیزیک دانشجویی. ساخته‌شده توسط دانشجویان. نام دانشگاه را اینجا بنویسید.">Student Physics Society. Built by students. Add your university name here.</footer>
+
+<script>
+(function(){
+  var html=document.documentElement, btn=document.getElementById('lang'), tbtn=document.getElementById('theme');
+  var nodes=document.querySelectorAll('[data-fa]');
+  nodes.forEach(function(n){n.dataset.en=n.textContent;});
+  function set(l){
+    html.lang=l; html.dir=(l==='fa')?'rtl':'ltr';
+    nodes.forEach(function(n){n.textContent=(l==='fa')?n.dataset.fa:n.dataset.en;});
+    btn.textContent=(l==='fa')?'English':'فارسی';
+    document.title=(l==='fa')?'انجمن فیزیک':'Physics Society';
+    try{localStorage.setItem('lang',l);}catch(e){}
+    window.dispatchEvent(new Event('langchange'));
+  }
+  btn.addEventListener('click',function(){set(html.lang==='fa'?'en':'fa');});
+  var saved=null; try{saved=localStorage.getItem('lang');}catch(e){}
+  if(saved==='fa') set('fa');
+
+  function effective(){
+    var t=html.getAttribute('data-theme');
+    return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  }
+  function applyTheme(t){
+    html.setAttribute('data-theme',t);
+    try{localStorage.setItem('theme',t);}catch(e){}
+    window.dispatchEvent(new Event('themechange'));
+  }
+  var st=null; try{st=localStorage.getItem('theme');}catch(e){}
+  if(st==='light'||st==='dark') html.setAttribute('data-theme',st);
+  tbtn.addEventListener('click',function(){applyTheme(effective()==='dark'?'light':'dark');});
+})();
+</script>
+<script>
+/* Grid that bends gently toward the pointer */
+(function(){
+  var cv=document.getElementById('bg'), ctx=cv&&cv.getContext&&cv.getContext('2d');
+  if(!ctx) return;
+  var root=document.documentElement; root.classList.add('fx');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  var S=56, STEP=14, SIG=190, K=.16;
+  var w=0,h=0,dpr=1,cur={x:-999,y:-999},tgt={x:-999,y:-999},amt=0,on=false,raf=0;
+  function rgb(c){c=c.trim();if(c[0]==='#'){if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return parseInt(c.slice(1,3),16)+','+parseInt(c.slice(3,5),16)+','+parseInt(c.slice(5,7),16);}return '47,91,234';}
+  function pt(x,y){var dx=cur.x-x,dy=cur.y-y,s=Math.exp(-(dx*dx+dy*dy)/(2*SIG*SIG))*amt*K;return [x+dx*s,y+dy*s];}
+  function lines(){
+    var i,j,p;
+    ctx.beginPath();
+    for(i=0;i<=w+S;i+=S){for(j=-STEP;j<=h+STEP;j+=STEP){p=pt(i,j);if(j===-STEP)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}}
+    for(j=0;j<=h+S;j+=S){for(i=-STEP;i<=w+STEP;i+=STEP){p=pt(i,j);if(i===-STEP)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}}
+    ctx.stroke();
+  }
+  function draw(){
+    var cs=getComputedStyle(root);
+    ctx.clearRect(0,0,w,h); ctx.lineWidth=1;
+    ctx.strokeStyle=cs.getPropertyValue('--line').trim(); lines();
+    if(amt>0.01){
+      var c=rgb(cs.getPropertyValue('--accent')), g=ctx.createRadialGradient(cur.x,cur.y,0,cur.x,cur.y,SIG*1.6);
+      g.addColorStop(0,'rgba('+c+','+(0.45*amt)+')'); g.addColorStop(1,'rgba('+c+',0)');
+      ctx.strokeStyle=g; lines();
+    }
+  }
+  function size(){dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+  function tick(){
+    cur.x+=(tgt.x-cur.x)*.2; cur.y+=(tgt.y-cur.y)*.2; amt+=((on?1:0)-amt)*.1; draw();
+    var moving=Math.abs(tgt.x-cur.x)>.3||Math.abs(tgt.y-cur.y)>.3||Math.abs((on?1:0)-amt)>.005;
+    raf=moving?requestAnimationFrame(tick):0;
+  }
+  function kick(){if(!raf)raf=requestAnimationFrame(tick);}
+  function move(e){
+    if(reduce.matches) return;
+    if(!on&&amt<.01){cur.x=e.clientX;cur.y=e.clientY;}
+    on=true; tgt.x=e.clientX; tgt.y=e.clientY; kick();
+  }
+  function off(){on=false;kick();}
+  addEventListener('pointermove',move,{passive:true});
+  addEventListener('pointerdown',move,{passive:true});
+  addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')off();});
+  addEventListener('pointercancel',off);
+  addEventListener('blur',off);
+  root.addEventListener('pointerleave',off);
+  addEventListener('resize',size);
+  addEventListener('themechange',draw);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+  size();
+})();
+</script>
+<script>
+/* Click an electron or the nucleus for details */
+(function(){
+  var pop=document.getElementById('pop'); if(!pop) return;
+  var ttl=document.getElementById('pop-t'), bod=document.getElementById('pop-b'), xb=pop.querySelector('.x');
+  var btns=document.querySelectorAll('.atom [data-k]');
+  var cur=null, raf=0, above=false;
+  function T(en,fa){return {en:en,fa:fa};}
+  var CH=T('−1.602×10<sup>−19</sup> C','−۱٫۶۰۲×۱۰<sup>−۱۹</sup> C');
+  var MS=T('9.109×10<sup>−31</sup> kg','۹٫۱۰۹×۱۰<sup>−۳۱</sup> kg');
+  var SZ=T('√3/2 ħ ≈ 0.866 ħ','√۳/۲ ħ ≈ ۰٫۸۶۶ ħ');
+  var FINE=T('Illustration only: real electrons are clouds of probability, not dots on rings.','تصویر آموزشی: الکترون‌های واقعی ابرهای احتمال هستند، نه نقطه‌هایی روی مدار.');
+  var L={
+    orb:T('Orbital','اوربیتال'), spin:T('Spin m<sub>s</sub>','اسپین m<sub>s</sub>'),
+    size:T('Spin magnitude','اندازه‌ی اسپین'), en:T('Energy','انرژی'),
+    q:T('Charge','بار'), m:T('Mass','جرم'), comp:T('Made of','ساختار'),
+    ns:T('Nuclear spin','اسپین هسته'), be:T('Binding energy','انرژی بستگی'), r:T('Radius','شعاع')
+  };
+  function el(t,orb,spin,en,note){return {t:t,n:note,rows:[[L.orb,orb],[L.spin,spin],[L.size,SZ],[L.en,en],[L.q,CH],[L.m,MS]]};}
+  var UP=T('+½ (spin up ↑)','+۱/۲ (اسپین بالا ↑)');
+  var D={
+    e1:el(T('Electron 1: valence electron','الکترون ۱: الکترون ظرفیت'),
+      T('2s (n = 2, l = 0)','2s (n = ۲، l = ۰)'), UP,
+      T('≈ −5.39 eV (lithium’s first ionization energy)','≈ −۵٫۳۹ eV (اولین انرژی یونش لیتیم)'),
+      T('The outermost electron. It takes part in chemistry and is the easiest one to remove.','بیرونی‌ترین الکترون. همین الکترون در واکنش‌های شیمیایی شرکت می‌کند و جدا کردنش از همه آسان‌تر است.')),
+    e2:el(T('Electron 2: inner electron','الکترون ۲: الکترون درونی'),
+      T('1s (n = 1, l = 0)','1s (n = ۱، l = ۰)'), UP,
+      T('≈ −67 eV (Hartree–Fock orbital energy)','≈ −۶۷ eV (انرژی اوربیتال هارتری–فاک)'),
+      T('Pauli exclusion principle: two electrons in the same orbital must have opposite spins, so this one points up and its partner points down.','اصل طرد پاولی: دو الکترون در یک اوربیتال باید اسپین مخالف داشته باشند؛ پس این الکترون اسپین بالا و شریکش اسپین پایین دارد.')),
+    e3:el(T('Electron 3: inner electron','الکترون ۳: الکترون درونی'),
+      T('1s (n = 1, l = 0)','1s (n = ۱، l = ۰)'), T('−½ (spin down ↓)','−۱/۲ (اسپین پایین ↓)'),
+      T('≈ −67 eV (Hartree–Fock orbital energy)','≈ −۶۷ eV (انرژی اوربیتال هارتری–فاک)'),
+      T('The partner of electron 2. The Pauli exclusion principle forces the two 1s electrons to have opposite spins.','شریک الکترون ۲. اصل طرد پاولی دو الکترون 1s را مجبور می‌کند اسپین مخالف داشته باشند.')),
+    n:{t:T('Nucleus: lithium-7','هسته: لیتیم-۷'),
+      rows:[
+        [L.comp,T('3 protons + 4 neutrons','۳ پروتون + ۴ نوترون')],
+        [L.q,T('+3e ≈ +4.81×10<sup>−19</sup> C','+۳e ≈ +۴٫۸۱×۱۰<sup>−۱۹</sup> C')],
+        [L.ns,T('I = 3/2','I = ۳/۲')],
+        [L.be,T('≈ 39.2 MeV (≈ 5.6 MeV per nucleon)','≈ ۳۹٫۲ MeV (≈ ۵٫۶ MeV به‌ازای هر نوکلئون)')],
+        [L.r,T('≈ 2.4 fm','≈ ۲٫۴ fm')]
+      ],
+      n:T('Over 99.9% of the atom’s mass sits in a nucleus tens of thousands of times smaller than the atom itself.','بیش از ۹۹٫۹٪ جرم اتم در هسته‌ای است که ده‌ها هزار برابر کوچک‌تر از خود اتم است.')}
+  };
+  function lang(){return document.documentElement.lang==='fa'?'fa':'en';}
+  function render(){
+    if(!cur) return;
+    var d=D[cur], l=lang(), h='';
+    ttl.textContent=d.t[l];
+    d.rows.forEach(function(r){h+='<p class="row"><b>'+r[0][l]+'</b> <bdi>'+r[1][l]+'</bdi></p>';});
+    h+='<p class="note">'+d.n[l]+'</p><p class="fine">'+FINE[l]+'</p>';
+    bod.innerHTML=h;
+  }
+  function place(){
+    var b=document.querySelector('.atom [data-k="'+cur+'"]').getBoundingClientRect();
+    var cx=b.left+b.width/2, cy=b.top+b.height/2;
+    var w=pop.offsetWidth, h=pop.offsetHeight, vw=document.documentElement.clientWidth;
+    var x=Math.max(8,Math.min(vw-w-8,cx-w/2));
+    var y=above?cy-h-18:cy+18;
+    y=Math.max(8,y);
+    pop.style.transform='translate('+x+'px,'+y+'px)';
+  }
+  function loop(){place();raf=requestAnimationFrame(loop);}
+  function clearSel(){btns.forEach(function(b){b.classList.remove('sel');b.setAttribute('aria-expanded','false');});}
+  function close(){cur=null;pop.hidden=true;cancelAnimationFrame(raf);raf=0;clearSel();}
+  function open(k,btn){
+    if(cur===k){close();return;}
+    clearSel(); cur=k; btn.classList.add('sel'); btn.setAttribute('aria-expanded','true');
+    pop.hidden=false; render();
+    var b=btn.getBoundingClientRect(); above=(b.top+b.height/2)>innerHeight*.55;
+    place(); if(!raf) raf=requestAnimationFrame(loop);
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();open(b.dataset.k,b);});});
+  xb.addEventListener('click',close);
+  document.addEventListener('click',function(e){if(cur&&!pop.contains(e.target)) close();});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&cur){var k=cur; close(); var t=document.querySelector('.atom [data-k="'+k+'"]'); if(t) t.focus();}
+  });
+  addEventListener('langchange',render);
+})();
+</script>
+</body>
+</html>
