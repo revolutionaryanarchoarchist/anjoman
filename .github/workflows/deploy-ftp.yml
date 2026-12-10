@@ -1,0 +1,48 @@
+name: Deploy Website to cPanel via FTPS
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies and build
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npm run build
+
+      - name: Upload dist to cPanel via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          port: 21
+          local-dir: ./dist/
+          server-dir: ./
+          timeout: 180000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/uploads/**
+            **/storage/**
+            **/api/config.php
+            **/.well-known/**
+            **/.htaccess
+            **/cgi-bin/**
