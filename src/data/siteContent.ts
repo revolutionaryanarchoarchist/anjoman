@@ -1,4 +1,4 @@
-import { BilingualText } from '../types/i18n';
+import { BilingualText, EventItem } from '../types/i18n';
 
 export const SITE_META = {
   title: {
@@ -95,11 +95,7 @@ export const HOME_CONTENT = {
   events: {
     title: { en: 'Upcoming events', fa: 'رویدادهای پیش رو' },
     empty: { en: 'No upcoming events.', fa: 'در حال حاضر رویداد پیش رویی وجود ندارد.' },
-    items: [] as Array<{
-      date: BilingualText;
-      title: BilingualText;
-      body: BilingualText;
-    }>,
+    items: [] as EventItem[],
   },
   telegramChannel: {
     title: { en: 'Telegram Channel', fa: 'کانال تلگرام انجمن' },

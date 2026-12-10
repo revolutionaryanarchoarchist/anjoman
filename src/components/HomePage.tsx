@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { Check, Copy, ExternalLink, Mail, Send } from 'lucide-react';
 import { HOME_CONTENT } from '../data/siteContent';
-import { Lang } from '../types/i18n';
+import { EventItem, Lang } from '../types/i18n';
 import { GravitySandbox } from './GravitySandbox';
 
 interface HomePageProps {
   lang: Lang;
+  events: EventItem[];
   onNavigateFaculty: () => void;
 }
 
-export function HomePage({ lang, onNavigateFaculty }: HomePageProps) {
+export function HomePage({ lang, events, onNavigateFaculty }: HomePageProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const handleCopy = async (key: string, value: string) => {
@@ -70,13 +71,13 @@ export function HomePage({ lang, onNavigateFaculty }: HomePageProps) {
 
       <section className="page-section" id="events">
         <h2>{HOME_CONTENT.events.title[lang]}</h2>
-        {HOME_CONTENT.events.items.length === 0 ? (
+        {events.length === 0 ? (
           <p className="lead" style={{ marginBottom: 0 }}>
             {HOME_CONTENT.events.empty[lang]}
           </p>
         ) : (
-          HOME_CONTENT.events.items.map((ev, idx) => (
-            <div className="event" key={idx}>
+          events.map((ev) => (
+            <div className="event" key={ev.id}>
               <time>{ev.date[lang]}</time>
               <div>
                 <h3>{ev.title[lang]}</h3>

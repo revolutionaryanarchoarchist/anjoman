@@ -10,15 +10,16 @@ import {
 import {
   BLOG_FILTERS,
   BLOG_PAGE_COPY,
-  BLOG_POSTS,
   BlogCategoryKey,
   BlogPost,
 } from '../data/blog';
+import { sanitizeSafeUrl } from '../services/contentStore';
 import { Lang } from '../types/i18n';
 import { LatexFormula, RichMathText } from './MathText';
 
 interface BlogPageProps {
   lang: Lang;
+  posts: BlogPost[];
   onNavigateHome: (sectionId?: string) => void;
 }
 
@@ -26,7 +27,7 @@ function formatNumber(n: number, lang: Lang): string {
   return lang === 'fa' ? n.toLocaleString('fa-IR') : String(n);
 }
 
-export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
+export function BlogPage({ lang, posts, onNavigateHome }: BlogPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<BlogCategoryKey>('all');
   const [query, setQuery] = useState('');
   const [activePostId, setActivePostId] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
 
   const filteredPosts = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return BLOG_POSTS.filter((post) => {
+    return posts.filter((post) => {
       if (selectedCategory !== 'all' && post.category !== selectedCategory) {
         return false;
       }
@@ -57,20 +58,22 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
 
       return haystack.includes(q);
     });
-  }, [selectedCategory, query]);
+  }, [posts, selectedCategory, query]);
 
   const activePost: BlogPost | null = useMemo(
-    () => BLOG_POSTS.find((p) => p.id === activePostId) ?? null,
-    [activePostId]
+    () => posts.find((p) => p.id === activePostId) ?? null,
+    [posts, activePostId]
   );
 
+  const activePdfUrl = sanitizeSafeUrl(activePost?.pdfUrl);
+
   const activeIndex = activePost
-    ? BLOG_POSTS.findIndex((p) => p.id === activePost.id)
+    ? posts.findIndex((p) => p.id === activePost.id)
     : -1;
-  const prevPost = activeIndex > 0 ? BLOG_POSTS[activeIndex - 1] : null;
+  const prevPost = activeIndex > 0 ? posts[activeIndex - 1] : null;
   const nextPost =
-    activeIndex >= 0 && activeIndex < BLOG_POSTS.length - 1
-      ? BLOG_POSTS[activeIndex + 1]
+    activeIndex >= 0 && activeIndex < posts.length - 1
+      ? posts[activeIndex + 1]
       : null;
 
   const openPost = (id: string) => {
@@ -170,12 +173,12 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
                   ))}
                 </div>
 
-                {activePost.pdfUrl && (
+                {activePdfUrl && (
                   <div className="blog-pdf-section">
                     <div className="blog-pdf-actions">
                       <a
                         className="btn alt"
-                        href={activePost.pdfUrl}
+                        href={activePdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -198,7 +201,7 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
                       <div className="blog-pdf-frame-wrap">
                         <iframe
                           className="blog-pdf-frame"
-                          src={activePost.pdfUrl}
+                          src={activePdfUrl}
                           title={activePost.title[lang]}
                         />
                       </div>
@@ -271,7 +274,7 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
             </section>
 
             <section className="page-section" style={{ paddingTop: 0 }}>
-              {BLOG_POSTS.length > 1 && (
+              {posts.length > 1 && (
                 <>
                   <div className="faculty-controls">
                     <div className="faculty-filters" role="group" aria-label="Blog category filter">
@@ -332,7 +335,7 @@ export function BlogPage({ lang, onNavigateHome }: BlogPageProps) {
                         <span>{post.date[lang]}</span>
                         <span aria-hidden="true">·</span>
                         <span>{post.readTime[lang]}</span>
-                        {post.pdfUrl && (
+                        {sanitizeSafeUrl(post.pdfUrl) && (
                           <>
                             <span aria-hidden="true">·</span>
                             <span>PDF</span>
