@@ -134,7 +134,7 @@ export const BLOG_POSTS: BlogPost[] = [
       fa: 'چگونه تغییر پرسش از «عدد اول بعدی کجاست؟» به «تا اینجا چند عدد اول دیده‌ایم؟» ما را از انتگرال لگاریتمی گاوس و ضرب اول اویلر به صفرهای تابع زتای ریمان می‌رساند.',
     },
     keyEquation: '\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s} = \\prod_{p\\text{ prime}} \\frac{1}{1 - p^{-s}}',
-    pdfUrl: '/assets/aistudio/riemann_7fcd78b3.pdf',
+    pdfUrl: './assets/aistudio/riemann_7fcd78b3.pdf',
     table: {
       headers: {
         en: ['Range', 'Number of Primes'],

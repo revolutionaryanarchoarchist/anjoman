@@ -439,8 +439,8 @@ export function AdminPage({
           type: 'error',
           text:
             lang === 'fa'
-              ? 'نشانی PDF نامعتبر است. باید با /uploads/ یا https:// شروع شود.'
-              : 'Invalid PDF URL. Use an uploaded /uploads/ path or an https:// URL.',
+              ? 'نشانی PDF نامعتبر است. باید با ./uploads/ یا https:// شروع شود.'
+              : 'Invalid PDF URL. Use an uploaded ./uploads/ path or an https:// URL.',
         });
         return;
       }
@@ -1281,7 +1281,7 @@ export function AdminPage({
                       <input
                         type="text"
                         dir="ltr"
-                        placeholder="/uploads/my-article.pdf or https://..."
+                        placeholder="./uploads/my-article.pdf or https://..."
                         value={postDraft.pdfUrl}
                         onChange={(e) => setPostDraft((p) => ({ ...p, pdfUrl: e.target.value }))}
                       />

@@ -250,8 +250,8 @@ function sanitize_safe_url(?string $raw): string {
   if (strpos($url, "\0") !== false || strpos($url, '..') !== false) {
     return '';
   }
-  if (strpos($url, '/uploads/') === 0 || strpos($url, '/assets/') === 0) {
-    return preg_match('#^/(uploads|assets)/[a-zA-Z0-9/_\-.%]+$#', $url) ? $url : '';
+  if (preg_match('#^(\.?/)?(uploads|assets)/[a-zA-Z0-9/_\-.%]+$#', $url)) {
+    return $url;
   }
   $scheme = parse_url($url, PHP_URL_SCHEME);
   if (!is_string($scheme) || !in_array(strtolower($scheme), ['http', 'https'], true)) {

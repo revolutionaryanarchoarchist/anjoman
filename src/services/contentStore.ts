@@ -22,10 +22,9 @@ export function sanitizeSafeUrl(raw?: string): string | undefined {
   if (!raw) return undefined;
   const trimmed = raw.trim();
   if (!trimmed || trimmed.includes('..')) return undefined;
-  if (trimmed.startsWith('/uploads/') || trimmed.startsWith('/assets/')) {
-    return /^\/(uploads|assets)\/[a-zA-Z0-9/_\-.%]+$/.test(trimmed)
-      ? trimmed
-      : undefined;
+  if (/^(\.?\/)?(uploads|assets)\/[a-zA-Z0-9/_\-.%]+$/.test(trimmed)) {
+    const clean = trimmed.replace(/^\.?\//, '');
+    return `./${clean}`;
   }
   try {
     const parsed = new URL(trimmed);
@@ -84,7 +83,7 @@ export function savePreviewStorage(events: EventItem[], posts: BlogPost[]): void
 
 export async function fetchLiveContent(): Promise<SiteContentState> {
   try {
-    const res = await fetch('/api/content.php', {
+    const res = await fetch('./api/content.php', {
       method: 'GET',
       headers: { Accept: 'application/json' },
       cache: 'no-store',
@@ -122,7 +121,7 @@ export async function fetchLiveContent(): Promise<SiteContentState> {
 
 export async function fetchAuthStatus(token: string | null): Promise<AuthStatusResponse> {
   try {
-    const res = await fetch('/api/auth.php?action=status', {
+    const res = await fetch('./api/auth.php?action=status', {
       method: 'GET',
       headers: buildAuthHeaders(token, { Accept: 'application/json' }),
       cache: 'no-store',
@@ -153,7 +152,7 @@ export async function fetchAuthStatus(token: string | null): Promise<AuthStatusR
 export async function setupAdminPassword(
   password: string
 ): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
-  const res = await fetch('/api/auth.php?action=setup', {
+  const res = await fetch('./api/auth.php?action=setup', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -174,7 +173,7 @@ export async function setupAdminPassword(
 export async function loginAdmin(
   password: string
 ): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
-  const res = await fetch('/api/auth.php?action=login', {
+  const res = await fetch('./api/auth.php?action=login', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -197,7 +196,7 @@ export async function changeAdminPassword(
   currentPassword: string,
   newPassword: string
 ): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
-  const res = await fetch('/api/auth.php?action=change_password', {
+  const res = await fetch('./api/auth.php?action=change_password', {
     method: 'POST',
     headers: buildAuthHeaders(token, {
       'Content-Type': 'application/json',
@@ -223,7 +222,7 @@ export async function saveLiveContent(
   | { ok: true; events: EventItem[]; posts: BlogPost[]; updatedAt: string | null }
   | { ok: false; error: string }
 > {
-  const res = await fetch('/api/content.php', {
+  const res = await fetch('./api/content.php', {
     method: 'POST',
     headers: buildAuthHeaders(token, {
       'Content-Type': 'application/json',
@@ -253,7 +252,7 @@ export async function uploadPdfFile(
   const formData = new FormData();
   formData.append('pdf', file);
 
-  const res = await fetch('/api/upload.php', {
+  const res = await fetch('./api/upload.php', {
     method: 'POST',
     headers: buildAuthHeaders(token, { Accept: 'application/json' }),
     body: formData,

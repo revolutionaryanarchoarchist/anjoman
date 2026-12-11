@@ -103,5 +103,5 @@ if (!@move_uploaded_file($tmpPath, $dest)) {
 send_json([
   'ok' => true,
   'filename' => $filename,
-  'url' => '/uploads/' . $filename,
+  'url' => './uploads/' . $filename,
 ]);
