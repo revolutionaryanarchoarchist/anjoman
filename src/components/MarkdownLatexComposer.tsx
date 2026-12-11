@@ -147,7 +147,7 @@ export function MarkdownLatexComposer({
   }>({
     active: false,
     filename: '',
-    progress: { percent: 0, loaded: 0, total: 0 },
+    progress: { percent: 0, loaded: 0, total: 0, phase: 'uploading' },
     error: null,
     notice: null,
   });
@@ -256,7 +256,7 @@ export function MarkdownLatexComposer({
         setMediaUploadState({
           active: false,
           filename: file.name,
-          progress: { percent: 0, loaded: 0, total: 0 },
+          progress: { percent: 0, loaded: 0, total: 0, phase: 'error' },
           error:
             uiLang === 'fa'
               ? `فرمت «${file.name}» مجاز نیست. از PNG، JPG، WebP، GIF، MP4 یا WebM استفاده کنید.`
@@ -269,7 +269,7 @@ export function MarkdownLatexComposer({
         setMediaUploadState({
           active: false,
           filename: file.name,
-          progress: { percent: 0, loaded: 0, total: 0 },
+          progress: { percent: 0, loaded: 0, total: 0, phase: 'error' },
           error:
             uiLang === 'fa'
               ? `حجم «${file.name}» از سقف ۱۵ مگابایت بیشتر است.`
@@ -283,7 +283,7 @@ export function MarkdownLatexComposer({
         setMediaUploadState({
           active: true,
           filename: file.name,
-          progress: { percent: 0, loaded: 0, total: file.size },
+          progress: { percent: 0, loaded: 0, total: file.size, phase: 'uploading' },
           error: null,
           notice: null,
         });
@@ -308,7 +308,7 @@ export function MarkdownLatexComposer({
           setMediaUploadState({
             active: false,
             filename: res.filename,
-            progress: { percent: 100, loaded: file.size, total: file.size },
+            progress: { percent: 100, loaded: file.size, total: file.size, phase: 'done' },
             error: null,
             notice:
               uiLang === 'fa'
@@ -319,7 +319,7 @@ export function MarkdownLatexComposer({
           setMediaUploadState({
             active: false,
             filename: file.name,
-            progress: { percent: 0, loaded: 0, total: 0 },
+            progress: { percent: 0, loaded: 0, total: 0, phase: 'error' },
             error: res.error,
             notice: null,
           });
@@ -350,7 +350,7 @@ export function MarkdownLatexComposer({
         setMediaUploadState({
           active: false,
           filename: file.name,
-          progress: { percent: 100, loaded: file.size, total: file.size },
+          progress: { percent: 100, loaded: file.size, total: file.size, phase: 'done' },
           error: null,
           notice:
             uiLang === 'fa'
@@ -616,8 +616,11 @@ export function MarkdownLatexComposer({
                   <div className="admin-upload-progress-meta">
                     <span className="admin-upload-filename">{mediaUploadState.filename}</span>
                     <span className="tabular-nums">
-                      {mediaUploadState.progress.percent}% · {formatBytes(mediaUploadState.progress.loaded)} /{' '}
-                      {formatBytes(mediaUploadState.progress.total)}
+                      {mediaUploadState.progress.phase === 'processing'
+                        ? uiLang === 'fa'
+                          ? 'در حال بررسی و ذخیره روی سرور...'
+                          : 'Verifying & saving on server...'
+                        : `${mediaUploadState.progress.percent}% · ${formatBytes(mediaUploadState.progress.loaded)} / ${formatBytes(mediaUploadState.progress.total)}`}
                     </span>
                   </div>
                   <div

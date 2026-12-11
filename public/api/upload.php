@@ -22,12 +22,32 @@ if (!empty($_FILES['pdf']) && is_array($_FILES['pdf'])) {
 }
 
 if ($uploadField === null) {
+  $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+  if ($contentLength > 0) {
+    $postMax = (string)(ini_get('post_max_size') ?: 'unknown');
+    $uploadMax = (string)(ini_get('upload_max_filesize') ?: 'unknown');
+    send_json([
+      'ok' => false,
+      'error' => "File exceeded the server PHP limit (upload_max_filesize={$uploadMax}, post_max_size={$postMax}). Raise these in cPanel MultiPHP INI Editor or upload a smaller file.",
+    ], 413);
+  }
   send_json(['ok' => false, 'error' => 'No file uploaded.'], 400);
 }
 
 $err = (int)($uploadField['error'] ?? UPLOAD_ERR_NO_FILE);
 if ($err !== UPLOAD_ERR_OK) {
-  send_json(['ok' => false, 'error' => 'File upload failed with error code ' . $err . '.'], 400);
+  $uploadMax = (string)(ini_get('upload_max_filesize') ?: 'unknown');
+  $errMessages = [
+    UPLOAD_ERR_INI_SIZE => "File exceeds server PHP upload_max_filesize ({$uploadMax}). Increase upload_max_filesize in cPanel MultiPHP INI Editor.",
+    UPLOAD_ERR_FORM_SIZE => 'File exceeds the maximum allowed upload size.',
+    UPLOAD_ERR_PARTIAL => 'File was only partially uploaded. Please try again.',
+    UPLOAD_ERR_NO_FILE => 'No file was received by the server.',
+    UPLOAD_ERR_NO_TMP_DIR => 'Server error: missing temporary upload directory.',
+    UPLOAD_ERR_CANT_WRITE => 'Server error: failed to write uploaded file to disk.',
+    UPLOAD_ERR_EXTENSION => 'Server error: a PHP extension stopped the file upload.',
+  ];
+  $msg = $errMessages[$err] ?? ('File upload failed with PHP error code ' . $err . '.');
+  send_json(['ok' => false, 'error' => $msg], 400);
 }
 
 $tmpPath = (string)($uploadField['tmp_name'] ?? '');
@@ -51,17 +71,25 @@ if ($uploadMode === 'pdf') {
     send_json(['ok' => false, 'error' => 'Only .pdf files are allowed.'], 400);
   }
   $fh = @fopen($tmpPath, 'rb');
-  $magic = $fh !== false ? fread($fh, 5) : '';
+  $head = $fh !== false ? fread($fh, 1024) : '';
   if ($fh !== false) {
     fclose($fh);
   }
-  if ($magic !== '%PDF-') {
-    send_json(['ok' => false, 'error' => 'Uploaded file does not have a valid PDF signature.'], 400);
+  if (!is_string($head) || strpos($head, '%PDF-') === false) {
+    send_json(['ok' => false, 'error' => 'Uploaded file does not have a valid PDF signature (%PDF-).'], 400);
   }
   if (class_exists('finfo')) {
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($tmpPath);
-    if ($mime !== false && !in_array($mime, ['application/pdf', 'application/x-pdf'], true)) {
+    $allowedPdfMimes = [
+      'application/pdf',
+      'application/x-pdf',
+      'application/acrobat',
+      'application/vnd.pdf',
+      'application/octet-stream',
+      'binary/octet-stream',
+    ];
+    if (is_string($mime) && $mime !== '' && !in_array(strtolower($mime), $allowedPdfMimes, true)) {
       send_json(['ok' => false, 'error' => 'Invalid file MIME type: ' . $mime], 400);
     }
   }
@@ -141,12 +169,16 @@ if ($resolvedUploads === false || strpos($resolvedUploads . DIRECTORY_SEPARATOR,
   send_json(['ok' => false, 'error' => 'Invalid uploads path.'], 500);
 }
 
-// Harden uploads directory against executing uploaded scripts
+if (!is_writable($resolvedUploads)) {
+  send_json(['ok' => false, 'error' => 'The uploads directory is not writable by PHP (check folder permissions 755/775).'], 500);
+}
+
+// Harden uploads directory against executing uploaded scripts (avoid Options -Indexes which can trigger 500 on strict AllowOverride hosts)
 $htaccess = $resolvedUploads . DIRECTORY_SEPARATOR . '.htaccess';
 if (!is_file($htaccess)) {
   @file_put_contents(
     $htaccess,
-    "Options -Indexes\n<IfModule mod_php.c>\nphp_flag engine off\n</IfModule>\n<FilesMatch \"\\.(php|phtml|php\\d|cgi|pl|py|sh|html|htm|svg)$\">\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n</FilesMatch>\n"
+    "<FilesMatch \"\\.(php|phtml|php\\d|cgi|pl|py|sh|html|htm|svg)$\">\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n</FilesMatch>\n"
   );
 }
 $indexPhp = $resolvedUploads . DIRECTORY_SEPARATOR . 'index.php';
@@ -168,7 +200,7 @@ if (strpos($dest, $resolvedUploads . DIRECTORY_SEPARATOR) !== 0) {
 }
 
 if (!@move_uploaded_file($tmpPath, $dest)) {
-  send_json(['ok' => false, 'error' => 'Failed to save uploaded file.'], 500);
+  send_json(['ok' => false, 'error' => 'Failed to move uploaded file into uploads/.'], 500);
 }
 @chmod($dest, 0644);
 

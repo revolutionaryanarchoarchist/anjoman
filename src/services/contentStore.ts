@@ -245,15 +245,18 @@ export async function saveLiveContent(
   };
 }
 
+export type UploadPhase = 'uploading' | 'processing' | 'done' | 'error';
+
 export interface UploadProgress {
   percent: number;
   loaded: number;
   total: number;
+  phase: UploadPhase;
 }
 
 export type UploadResult =
   | { ok: true; url: string; filename: string; kind: 'pdf' | 'image' | 'video' }
-  | { ok: false; error: string };
+  | { ok: false; error: string; status?: number };
 
 function uploadViaXhr(
   fieldName: 'pdf' | 'media',
@@ -267,6 +270,7 @@ function uploadViaXhr(
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', './api/upload.php', true);
+    xhr.timeout = 120000;
     xhr.setRequestHeader('Accept', 'application/json');
     if (token) {
       xhr.setRequestHeader('Authorization', `Bearer ${token}`);
@@ -276,8 +280,14 @@ function uploadViaXhr(
     xhr.upload.onprogress = (evt) => {
       if (!onProgress) return;
       const total = evt.lengthComputable && evt.total > 0 ? evt.total : file.size || 1;
-      const percent = Math.min(100, Math.max(0, Math.round((evt.loaded / total) * 100)));
-      onProgress({ percent, loaded: evt.loaded, total });
+      const rawPercent = Math.min(100, Math.max(0, Math.round((evt.loaded / total) * 100)));
+      const finishedTransfer = rawPercent >= 100 || evt.loaded >= total;
+      onProgress({
+        percent: finishedTransfer ? 99 : rawPercent,
+        loaded: evt.loaded,
+        total,
+        phase: finishedTransfer ? 'processing' : 'uploading',
+      });
     };
 
     xhr.onload = () => {
@@ -292,7 +302,7 @@ function uploadViaXhr(
       }
 
       if (xhr.status >= 200 && xhr.status < 300 && data && data.ok === true && typeof data.url === 'string') {
-        onProgress?.({ percent: 100, loaded: file.size, total: file.size });
+        onProgress?.({ percent: 100, loaded: file.size, total: file.size, phase: 'done' });
         const rawKind = data.kind;
         const kind: 'pdf' | 'image' | 'video' =
           rawKind === 'video' ? 'video' : rawKind === 'image' ? 'image' : 'pdf';
@@ -305,24 +315,44 @@ function uploadViaXhr(
         return;
       }
 
+      onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'error' });
+
+      let errorMsg = typeof data?.error === 'string' ? data.error : '';
+      if (!errorMsg) {
+        if (xhr.status === 413) {
+          errorMsg = 'File exceeds server upload size limit (HTTP 413). Try a smaller file or raise upload_max_filesize / post_max_size in cPanel.';
+        } else if (xhr.status === 401) {
+          errorMsg = 'Admin session expired (HTTP 401). Please sign in again.';
+        } else if (xhr.status === 403) {
+          errorMsg = 'Server rejected the upload request (HTTP 403). Check ModSecurity or folder permissions.';
+        } else {
+          errorMsg = `Server could not save file (HTTP ${xhr.status || 'network error'}).`;
+        }
+      }
+
       resolve({
         ok: false,
-        error:
-          typeof data?.error === 'string'
-            ? data.error
-            : `Upload failed (HTTP ${xhr.status || 'network error'}).`,
+        error: errorMsg,
+        status: xhr.status,
       });
     };
 
     xhr.onerror = () => {
+      onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'error' });
       resolve({ ok: false, error: 'Network error during file upload.' });
     };
 
+    xhr.ontimeout = () => {
+      onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'error' });
+      resolve({ ok: false, error: 'Upload timed out waiting for the server to finish saving.' });
+    };
+
     xhr.onabort = () => {
+      onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'error' });
       resolve({ ok: false, error: 'Upload cancelled.' });
     };
 
-    onProgress?.({ percent: 0, loaded: 0, total: file.size || 1 });
+    onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'uploading' });
     xhr.send(formData);
   });
 }
@@ -331,7 +361,7 @@ export async function uploadPdfFile(
   token: string,
   file: File,
   onProgress?: (progress: UploadProgress) => void
-): Promise<{ ok: true; url: string; filename: string } | { ok: false; error: string }> {
+): Promise<{ ok: true; url: string; filename: string } | { ok: false; error: string; status?: number }> {
   const res = await uploadViaXhr('pdf', token, file, onProgress);
   if (res.ok) {
     return { ok: true, url: res.url, filename: res.filename };

@@ -16,6 +16,7 @@ import {
 import { BLOG_FILTERS, BlogCategoryKey, BlogPost } from '../data/blog';
 import {
   AuthStatusResponse,
+  UploadPhase,
   UploadProgress,
   changeAdminPassword,
   fetchAuthStatus,
@@ -210,7 +211,7 @@ export function AdminPage({
   const [postDraft, setPostDraft] = useState<PostDraft>(createEmptyPostDraft);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [pdfUploadProgress, setPdfUploadProgress] = useState<
-    ({ filename: string } & UploadProgress) | null
+    ({ filename: string; error?: string; savedUrl?: string } & UploadProgress) | null
   >(null);
 
   // Change password state
@@ -399,21 +400,36 @@ export function AdminPage({
 
   const handlePdfUpload = async (file: File) => {
     if (!isBackendLive || !adminToken) {
-      setStatusMessage({
-        type: 'error',
-        text:
-          lang === 'fa'
-            ? 'آپلود فایل PDF روی هاست cPanel فعال می‌شود. در پیش‌نمایش می‌توانید لینک PDF وارد کنید.'
-            : 'Direct PDF upload works once hosted on cPanel. In preview mode, paste a PDF URL instead.',
+      const msg =
+        lang === 'fa'
+          ? 'آپلود فایل PDF فقط روی هاست cPanel فعال است. در پیش‌نمایش محلی می‌توانید نشانی PDF را وارد کنید.'
+          : 'Direct PDF upload works once hosted on cPanel. In preview mode, paste a PDF URL instead.';
+      setPdfUploadProgress({
+        filename: file.name,
+        percent: 0,
+        loaded: 0,
+        total: file.size || 1,
+        phase: 'error',
+        error: msg,
       });
+      setStatusMessage({ type: 'error', text: msg });
       return;
     }
 
     setUploadingPdf(true);
-    setPdfUploadProgress({ filename: file.name, percent: 0, loaded: 0, total: file.size || 1 });
+    setPdfUploadProgress({
+      filename: file.name,
+      percent: 0,
+      loaded: 0,
+      total: file.size || 1,
+      phase: 'uploading',
+    });
     setStatusMessage(null);
     const res = await uploadPdfFile(adminToken, file, (progress) => {
-      setPdfUploadProgress({ filename: file.name, ...progress });
+      setPdfUploadProgress((prev) => ({
+        filename: prev?.filename ?? file.name,
+        ...progress,
+      }));
     });
     setUploadingPdf(false);
 
@@ -424,16 +440,28 @@ export function AdminPage({
         percent: 100,
         loaded: file.size,
         total: file.size,
+        phase: 'done',
+        savedUrl: res.url,
       });
       setStatusMessage({
         type: 'success',
         text:
           lang === 'fa'
-            ? `فایل ${res.filename} با موفقیت آپلود شد.`
-            : `Uploaded ${res.filename} successfully.`,
+            ? `فایل ${res.filename} با موفقیت آپلود شد. برای ثبت روی مقاله، دکمه‌ی پایین فرم را بزنید.`
+            : `Uploaded ${res.filename} successfully. Click Save/Publish below to attach it to the article.`,
       });
     } else {
-      setPdfUploadProgress(null);
+      if (res.status === 401) {
+        onTokenChange(null);
+      }
+      setPdfUploadProgress({
+        filename: file.name,
+        percent: 0,
+        loaded: 0,
+        total: file.size || 1,
+        phase: 'error',
+        error: res.error,
+      });
       setStatusMessage({ type: 'error', text: res.error });
     }
   };
@@ -1303,9 +1331,13 @@ export function AdminPage({
                         <FileUp size={14} aria-hidden="true" />
                         <span>
                           {uploadingPdf
-                            ? lang === 'fa'
-                              ? `در حال آپلود (${pdfUploadProgress?.percent ?? 0}%)`
-                              : `Uploading (${pdfUploadProgress?.percent ?? 0}%)`
+                            ? pdfUploadProgress?.phase === 'processing'
+                              ? lang === 'fa'
+                                ? 'در حال ذخیره در سرور...'
+                                : 'Saving on server...'
+                              : lang === 'fa'
+                                ? `در حال آپلود (${pdfUploadProgress?.percent ?? 0}%)`
+                                : `Uploading (${pdfUploadProgress?.percent ?? 0}%)`
                             : lang === 'fa'
                               ? 'آپلود PDF'
                               : 'Upload PDF'}
@@ -1331,8 +1363,15 @@ export function AdminPage({
                         <div className="admin-upload-progress-meta">
                           <span className="admin-upload-filename">{pdfUploadProgress.filename}</span>
                           <span className="tabular-nums">
-                            {pdfUploadProgress.percent}% · {formatFileBytes(pdfUploadProgress.loaded)} /{' '}
-                            {formatFileBytes(pdfUploadProgress.total)}
+                            {pdfUploadProgress.phase === 'processing'
+                              ? lang === 'fa'
+                                ? 'در حال بررسی و ذخیره روی سرور...'
+                                : 'Verifying & saving on server...'
+                              : pdfUploadProgress.phase === 'error'
+                                ? lang === 'fa'
+                                  ? 'خطا در آپلود'
+                                  : 'Upload failed'
+                                : `${pdfUploadProgress.percent}% · ${formatFileBytes(pdfUploadProgress.loaded)} / ${formatFileBytes(pdfUploadProgress.total)}`}
                           </span>
                         </div>
                         <div
@@ -1343,10 +1382,35 @@ export function AdminPage({
                           aria-valuenow={pdfUploadProgress.percent}
                         >
                           <div
-                            className={`admin-progress-fill${pdfUploadProgress.percent === 100 && !uploadingPdf ? ' done' : ''}`}
-                            style={{ width: `${pdfUploadProgress.percent}%` }}
+                            className={`admin-progress-fill${
+                              pdfUploadProgress.phase === 'done'
+                                ? ' done'
+                                : pdfUploadProgress.phase === 'error'
+                                  ? ' error'
+                                  : ''
+                            }`}
+                            style={{
+                              width: `${
+                                pdfUploadProgress.phase === 'error' ? 100 : pdfUploadProgress.percent
+                              }%`,
+                            }}
                           />
                         </div>
+                        {pdfUploadProgress.phase === 'error' && pdfUploadProgress.error && (
+                          <p className="admin-alert error" style={{ padding: '8px 10px', fontSize: 13 }}>
+                            {pdfUploadProgress.error}
+                          </p>
+                        )}
+                        {pdfUploadProgress.phase === 'done' && pdfUploadProgress.savedUrl && (
+                          <p className="admin-alert success" style={{ padding: '8px 10px', fontSize: 13 }}>
+                            <Check size={14} aria-hidden="true" />
+                            <span>
+                              {lang === 'fa'
+                                ? 'فایل روی سرور ذخیره شد. برای اتصال به مقاله، دکمه‌ی ثبت پایین فرم را بزنید.'
+                                : 'Saved on server. Click Update/Publish below to attach it to the article.'}
+                            </span>
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1381,6 +1445,13 @@ export function AdminPage({
                     />
                   </div>
                 </div>
+
+                {statusMessage && (
+                  <div className={`admin-alert ${statusMessage.type}`} style={{ marginTop: 14 }}>
+                    {statusMessage.type === 'success' && <Check size={16} aria-hidden="true" />}
+                    <span>{statusMessage.text}</span>
+                  </div>
+                )}
 
                 <div className="btns" style={{ marginTop: 18 }}>
                   <button type="submit" className="btn" disabled={saving || uploadingPdf}>

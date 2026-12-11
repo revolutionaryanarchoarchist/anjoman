@@ -2218,6 +2218,10 @@ html[lang="fa"] .blog-article-body p {
   background: #16a34a;
 }
 
+.admin-progress-fill.error {
+  background: #dc2626;
+}
+
 /* Interactive Markdown + LaTeX Split Composer */
 .composer-shell {
   display: grid;
