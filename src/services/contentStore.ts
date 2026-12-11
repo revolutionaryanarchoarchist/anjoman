@@ -258,103 +258,196 @@ export type UploadResult =
   | { ok: true; url: string; filename: string; kind: 'pdf' | 'image' | 'video' }
   | { ok: false; error: string; status?: number };
 
-function uploadViaXhr(
-  fieldName: 'pdf' | 'media',
+const UPLOAD_CHUNK_BYTES = 384 * 1024;
+const CHUNK_TIMEOUT_MS = 30000;
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  const sliceSize = 0x4000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += sliceSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + sliceSize));
+  }
+  return btoa(binary);
+}
+
+async function postUploadJson(
+  token: string,
+  payload: Record<string, unknown>
+): Promise<{ status: number; data: Record<string, unknown> | null; timedOut?: boolean }> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), CHUNK_TIMEOUT_MS);
+
+  try {
+    const res = await fetch('./api/upload.php', {
+      method: 'POST',
+      headers: buildAuthHeaders(token, {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      }),
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const data = await parseJsonSafe(res);
+    return { status: res.status, data };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      return { status: 0, data: null, timedOut: true };
+    }
+    return { status: 0, data: null };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function formatChunkHttpError(
+  status: number,
+  data: Record<string, unknown> | null,
+  timedOut?: boolean
+): string {
+  if (typeof data?.error === 'string' && data.error) {
+    return data.error;
+  }
+  if (timedOut) {
+    return 'Request timed out waiting for the server.';
+  }
+  if (status === 413) {
+    return 'Chunk exceeded server request limit (HTTP 413).';
+  }
+  if (status === 401) {
+    return 'Admin session expired (HTTP 401). Please sign in again.';
+  }
+  if (status === 403) {
+    return 'Server rejected the upload request (HTTP 403). Check ModSecurity or folder permissions.';
+  }
+  return `Server could not save file (HTTP ${status || 'network error'}).`;
+}
+
+async function uploadViaChunks(
+  mode: 'pdf' | 'media',
   token: string,
   file: File,
   onProgress?: (progress: UploadProgress) => void
 ): Promise<UploadResult> {
-  return new Promise((resolve) => {
-    const formData = new FormData();
-    formData.append(fieldName, file);
+  const totalSize = file.size || 0;
+  if (totalSize <= 0) {
+    return { ok: false, error: 'Selected file is empty (0 bytes).' };
+  }
 
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', './api/upload.php', true);
-    xhr.timeout = 120000;
-    xhr.setRequestHeader('Accept', 'application/json');
-    if (token) {
-      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-      xhr.setRequestHeader('X-Admin-Token', token);
+  const totalChunks = Math.max(1, Math.ceil(totalSize / UPLOAD_CHUNK_BYTES));
+  onProgress?.({ percent: 0, loaded: 0, total: totalSize, phase: 'uploading' });
+
+  const initRes = await postUploadJson(token, {
+    action: 'init',
+    mode,
+    filename: file.name,
+    size: totalSize,
+    totalChunks,
+  });
+
+  if (
+    initRes.status < 200 ||
+    initRes.status >= 300 ||
+    !initRes.data ||
+    initRes.data.ok !== true ||
+    typeof initRes.data.uploadId !== 'string'
+  ) {
+    onProgress?.({ percent: 0, loaded: 0, total: totalSize, phase: 'error' });
+    return {
+      ok: false,
+      error: formatChunkHttpError(initRes.status, initRes.data, initRes.timedOut),
+      status: initRes.status,
+    };
+  }
+
+  const uploadId = initRes.data.uploadId;
+
+  for (let index = 0; index < totalChunks; index++) {
+    const start = index * UPLOAD_CHUNK_BYTES;
+    const end = Math.min(totalSize, start + UPLOAD_CHUNK_BYTES);
+    const sliceBuffer = await file.slice(start, end).arrayBuffer();
+    const dataBase64 = uint8ToBase64(new Uint8Array(sliceBuffer));
+
+    let chunkRes = await postUploadJson(token, {
+      action: 'chunk',
+      uploadId,
+      index,
+      dataBase64,
+    });
+
+    // Retry transient network/timeout failures up to 2 times per chunk
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      if (
+        chunkRes.status >= 200 &&
+        chunkRes.status < 300 &&
+        chunkRes.data?.ok === true
+      ) {
+        break;
+      }
+      if (chunkRes.status >= 400 && chunkRes.status < 500 && chunkRes.status !== 408 && chunkRes.status !== 429) {
+        break;
+      }
+      chunkRes = await postUploadJson(token, {
+        action: 'chunk',
+        uploadId,
+        index,
+        dataBase64,
+      });
     }
 
-    xhr.upload.onprogress = (evt) => {
-      if (!onProgress) return;
-      const total = evt.lengthComputable && evt.total > 0 ? evt.total : file.size || 1;
-      const rawPercent = Math.min(100, Math.max(0, Math.round((evt.loaded / total) * 100)));
-      const finishedTransfer = rawPercent >= 100 || evt.loaded >= total;
-      onProgress({
-        percent: finishedTransfer ? 99 : rawPercent,
-        loaded: evt.loaded,
-        total,
-        phase: finishedTransfer ? 'processing' : 'uploading',
-      });
-    };
-
-    xhr.onload = () => {
-      let data: Record<string, unknown> | null = null;
-      try {
-        const parsed: unknown = JSON.parse(xhr.responseText);
-        if (parsed && typeof parsed === 'object') {
-          data = parsed as Record<string, unknown>;
-        }
-      } catch {
-        data = null;
-      }
-
-      if (xhr.status >= 200 && xhr.status < 300 && data && data.ok === true && typeof data.url === 'string') {
-        onProgress?.({ percent: 100, loaded: file.size, total: file.size, phase: 'done' });
-        const rawKind = data.kind;
-        const kind: 'pdf' | 'image' | 'video' =
-          rawKind === 'video' ? 'video' : rawKind === 'image' ? 'image' : 'pdf';
-        resolve({
-          ok: true,
-          url: data.url,
-          filename: typeof data.filename === 'string' ? data.filename : file.name,
-          kind,
-        });
-        return;
-      }
-
-      onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'error' });
-
-      let errorMsg = typeof data?.error === 'string' ? data.error : '';
-      if (!errorMsg) {
-        if (xhr.status === 413) {
-          errorMsg = 'File exceeds server upload size limit (HTTP 413). Try a smaller file or raise upload_max_filesize / post_max_size in cPanel.';
-        } else if (xhr.status === 401) {
-          errorMsg = 'Admin session expired (HTTP 401). Please sign in again.';
-        } else if (xhr.status === 403) {
-          errorMsg = 'Server rejected the upload request (HTTP 403). Check ModSecurity or folder permissions.';
-        } else {
-          errorMsg = `Server could not save file (HTTP ${xhr.status || 'network error'}).`;
-        }
-      }
-
-      resolve({
+    if (
+      chunkRes.status < 200 ||
+      chunkRes.status >= 300 ||
+      !chunkRes.data ||
+      chunkRes.data.ok !== true
+    ) {
+      onProgress?.({ percent: 0, loaded: 0, total: totalSize, phase: 'error' });
+      return {
         ok: false,
-        error: errorMsg,
-        status: xhr.status,
-      });
-    };
+        error: formatChunkHttpError(chunkRes.status, chunkRes.data, chunkRes.timedOut),
+        status: chunkRes.status,
+      };
+    }
 
-    xhr.onerror = () => {
-      onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'error' });
-      resolve({ ok: false, error: 'Network error during file upload.' });
-    };
+    const isLast = index === totalChunks - 1;
+    const pct = Math.min(98, Math.max(1, Math.round((end / totalSize) * 98)));
+    onProgress?.({
+      percent: pct,
+      loaded: end,
+      total: totalSize,
+      phase: isLast ? 'processing' : 'uploading',
+    });
+  }
 
-    xhr.ontimeout = () => {
-      onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'error' });
-      resolve({ ok: false, error: 'Upload timed out waiting for the server to finish saving.' });
-    };
-
-    xhr.onabort = () => {
-      onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'error' });
-      resolve({ ok: false, error: 'Upload cancelled.' });
-    };
-
-    onProgress?.({ percent: 0, loaded: 0, total: file.size || 1, phase: 'uploading' });
-    xhr.send(formData);
+  const finishRes = await postUploadJson(token, {
+    action: 'finish',
+    uploadId,
   });
+
+  if (
+    finishRes.status >= 200 &&
+    finishRes.status < 300 &&
+    finishRes.data &&
+    finishRes.data.ok === true &&
+    typeof finishRes.data.url === 'string'
+  ) {
+    onProgress?.({ percent: 100, loaded: totalSize, total: totalSize, phase: 'done' });
+    const rawKind = finishRes.data.kind;
+    const kind: 'pdf' | 'image' | 'video' =
+      rawKind === 'video' ? 'video' : rawKind === 'image' ? 'image' : 'pdf';
+    return {
+      ok: true,
+      url: finishRes.data.url,
+      filename: typeof finishRes.data.filename === 'string' ? finishRes.data.filename : file.name,
+      kind,
+    };
+  }
+
+  onProgress?.({ percent: 0, loaded: 0, total: totalSize, phase: 'error' });
+  return {
+    ok: false,
+    error: formatChunkHttpError(finishRes.status, finishRes.data, finishRes.timedOut),
+    status: finishRes.status,
+  };
 }
 
 export async function uploadPdfFile(
@@ -362,7 +455,7 @@ export async function uploadPdfFile(
   file: File,
   onProgress?: (progress: UploadProgress) => void
 ): Promise<{ ok: true; url: string; filename: string } | { ok: false; error: string; status?: number }> {
-  const res = await uploadViaXhr('pdf', token, file, onProgress);
+  const res = await uploadViaChunks('pdf', token, file, onProgress);
   if (res.ok) {
     return { ok: true, url: res.url, filename: res.filename };
   }
@@ -374,6 +467,6 @@ export async function uploadMediaFile(
   file: File,
   onProgress?: (progress: UploadProgress) => void
 ): Promise<UploadResult> {
-  return uploadViaXhr('media', token, file, onProgress);
+  return uploadViaChunks('media', token, file, onProgress);
 }
 
