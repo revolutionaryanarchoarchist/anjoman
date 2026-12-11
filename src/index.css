@@ -2160,23 +2160,714 @@ html[lang="fa"] .blog-article-body p {
   background: color-mix(in srgb, var(--accent) 8%, var(--panel));
 }
 
-.admin-math-preview {
+.admin-posts-stack {
+  display: grid;
+  gap: 24px;
+}
+
+.admin-list-horizontal {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+/* Upload Progress Bar */
+.admin-upload-progress {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.admin-upload-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.admin-upload-filename {
+  font-family: var(--head);
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.admin-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.16s ease, background-color 0.2s ease;
+}
+
+.admin-progress-fill.done {
+  background: #16a34a;
+}
+
+/* Interactive Markdown + LaTeX Split Composer */
+.composer-shell {
   display: grid;
   gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  margin-top: 2px;
 }
 
-.admin-preview-prose {
+.composer-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.composer-topbar-left,
+.composer-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.composer-lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  gap: 3px;
+}
+
+.composer-lang-btn {
+  font-family: var(--head);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dim);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.composer-lang-btn.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.composer-telemetry {
+  font-family: var(--head);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.composer-mobile-tabs {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.composer-mobile-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.composer-mobile-tab.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.composer-split-grid {
   display: grid;
-  gap: 10px;
-  font-size: 15.5px;
-  line-height: 1.8;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
 }
 
-.admin-preview-prose p {
+.composer-pane {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.composer-editor-pane.dragging {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.composer-snippet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 65%, var(--bg));
+}
+
+.composer-snippet-btn {
+  font-family: var(--head);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.composer-snippet-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.composer-media-btn {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent);
+}
+
+.composer-textarea {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 460px;
+  padding: 16px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  resize: vertical;
+}
+
+.composer-textarea.rtl-editor {
+  font-family: var(--body);
+  font-size: 14.5px;
+  line-height: 1.9;
+}
+
+.composer-textarea:focus {
+  outline: none;
+}
+
+.composer-upload-status {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.composer-footer-hint {
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--panel) 55%, var(--bg));
+}
+
+.composer-preview-pane {
+  background: var(--panel);
+  padding: 22px 24px;
+  max-height: 640px;
+  overflow-y: auto;
+}
+
+.composer-preview-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+
+.composer-preview-title {
+  margin: 8px 0 6px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.composer-preview-excerpt {
   margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--dim);
   max-width: none;
+}
+
+.composer-preview-body {
+  min-width: 0;
+}
+
+/* Typeset LaTeX + Markdown Prose (used in Live Preview & Published Blog Articles) */
+.latex-prose {
+  font-family: var(--body);
+  font-size: 16.5px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.latex-prose > p {
+  margin: 0 0 1.05em;
+  max-width: none;
+}
+
+.latex-prose > p:last-child {
+  margin-bottom: 0;
+}
+
+.latex-prose h2 {
+  font-family: var(--head);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 1.9rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  scroll-margin-top: 5.5rem;
+}
+
+.latex-prose h3 {
+  font-family: var(--head);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 1.45rem 0 0.55rem;
+  color: var(--ink);
+  scroll-margin-top: 5.5rem;
+}
+
+.latex-prose h4 {
+  font-family: var(--head);
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin: 1.2rem 0 0.45rem;
+  color: var(--ink);
+}
+
+.latex-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.latex-prose ul,
+.latex-prose ol {
+  margin: 0.9rem 0 1.15rem 1.45rem;
+  padding-left: 0.45rem;
+}
+
+.latex-prose ul {
+  list-style-type: disc;
+}
+
+.latex-prose ol {
+  list-style-type: decimal;
+}
+
+.latex-prose li {
+  margin-bottom: 0.4rem;
+}
+
+.latex-prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.9rem 1.15rem;
+  border-inline-start: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+  border-radius: 0 10px 10px 0;
+  color: var(--dim);
+}
+
+.latex-prose hr {
+  margin: 2rem auto;
+  border: 0;
+  border-top: 1px solid var(--line);
+  width: 42%;
+}
+
+.latex-prose :not(pre) > code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  padding: 0.12em 0.35em;
+  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.latex-prose pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  margin: 1.35rem 0;
+  padding: 0.95rem 1.15rem;
+  overflow-x: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+}
+
+.latex-prose .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.4rem 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.latex-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.latex-prose th,
+.latex-prose td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.latex-prose th {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--panel) 65%, var(--bg));
+}
+
+.latex-prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Display Equations & Copy TeX */
+.eq-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.35rem 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+  border: 1px solid var(--line);
+  scroll-margin-top: 5.5rem;
+}
+
+.eq-math {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15rem 0;
+  text-align: center;
+}
+
+.eq-math .katex-display {
+  margin: 0 !important;
+}
+
+.eq-num {
+  flex: 0 0 auto;
+  font-family: var(--head);
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  user-select: none;
+}
+
+.eq-copy-btn {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  opacity: 0;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+  font-family: var(--head);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.eq-row:hover .eq-copy-btn,
+.eq-row:focus-within .eq-copy-btn {
+  opacity: 1;
+}
+
+.eq-copy-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (hover: none) {
+  .eq-copy-btn {
+    display: none;
+  }
+}
+
+.eq-ref {
+  font-variant-numeric: tabular-nums;
+  text-decoration: none !important;
+  font-weight: 600;
+}
+
+.eq-ref:hover {
+  text-decoration: underline !important;
+}
+
+/* Theorem / Lemma / Definition / Proof Environments */
+.latex-env {
+  margin: 1.4rem 0;
+  padding: 0.95rem 1.2rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent2);
+  background: color-mix(in srgb, var(--accent2) 5%, var(--bg));
+  border-radius: 10px;
+}
+
+.latex-env--italic .latex-env-body {
+  font-style: italic;
+}
+
+.latex-env-header {
+  font-family: var(--head);
+  font-weight: 700;
+  color: var(--ink);
+  margin-inline-end: 0.4rem;
+}
+
+.latex-env-title {
+  font-weight: 600;
+  font-style: normal;
+  color: var(--accent);
+}
+
+.latex-env-body > p:first-child {
+  display: inline;
+}
+
+.latex-env-body > p + p {
+  margin-top: 0.7rem;
+}
+
+.latex-proof {
+  margin: 1.25rem 0 1.55rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+}
+
+.latex-proof-label {
+  font-family: var(--head);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--ink);
+  margin-inline-end: 0.45rem;
+}
+
+.latex-proof-body > p:first-child {
+  display: inline;
+}
+
+.latex-proof-body > p + p {
+  margin-top: 0.7rem;
+}
+
+.latex-qed {
+  display: inline-block;
+  float: right;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--dim);
+  margin-left: 0.5rem;
+}
+
+.latex-proof::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Figures & Media */
+.latex-figure {
+  margin: 1.65rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.latex-figure img,
+.latex-figure video {
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+  display: block;
+}
+
+.latex-figure figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--dim);
+  text-align: start;
+}
+
+/* Footnotes */
+.footnote-ref {
+  font-family: var(--head);
+  font-size: 0.74em;
+  vertical-align: super;
+  line-height: 0;
+  margin-inline-start: 2px;
+  text-decoration: none !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.latex-footnotes {
+  margin-top: 2.2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--dim);
+}
+
+.latex-footnotes h2 {
+  font-size: 1.05rem;
+  border-bottom: 0;
+  margin: 0 0 0.7rem;
+  padding-bottom: 0;
+}
+
+.latex-footnotes ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.latex-footnotes li {
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.latex-fn-num {
+  font-family: var(--head);
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: 0.4rem;
+  color: var(--accent);
+}
+
+/* Isolated LTR KaTeX inside RTL Persian prose */
+.katex,
+.katex-display,
+.eq-math {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir="rtl"] .latex-prose,
+.latex-prose[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  line-height: 1.95;
+}
+
+[dir="rtl"] .latex-prose ul,
+[dir="rtl"] .latex-prose ol,
+.latex-prose[dir="rtl"] ul,
+.latex-prose[dir="rtl"] ol {
+  margin: 0.9rem 1.45rem 1.15rem 0;
+  padding-left: 0;
+  padding-right: 0.45rem;
+}
+
+[dir="rtl"] .latex-prose pre,
+[dir="rtl"] .latex-prose :not(pre) > code,
+.latex-prose[dir="rtl"] pre,
+.latex-prose[dir="rtl"] :not(pre) > code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+[dir="rtl"] .eq-copy-btn,
+.latex-prose[dir="rtl"] .eq-copy-btn {
+  left: 0.35rem;
+  right: auto;
+}
+
+[dir="rtl"] .latex-qed,
+.latex-prose[dir="rtl"] .latex-qed {
+  float: left;
+  margin-left: 0;
+  margin-right: 0.5rem;
+}
+
+[dir="rtl"] .latex-prose blockquote,
+.latex-prose[dir="rtl"] blockquote {
+  border-radius: 10px 0 0 10px;
+}
+
+@media (max-width: 980px) {
+  .composer-mobile-tabs {
+    display: grid;
+  }
+  .composer-split-grid {
+    grid-template-columns: 1fr;
+  }
+  .composer-hidden-mobile {
+    display: none;
+  }
 }
 
 @media (max-width: 920px) {

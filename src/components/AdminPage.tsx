@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUp,
   Check,
-  Eye,
   FileUp,
   KeyRound,
   Lock,
@@ -17,6 +16,7 @@ import {
 import { BLOG_FILTERS, BlogCategoryKey, BlogPost } from '../data/blog';
 import {
   AuthStatusResponse,
+  UploadProgress,
   changeAdminPassword,
   fetchAuthStatus,
   loginAdmin,
@@ -27,7 +27,7 @@ import {
   uploadPdfFile,
 } from '../services/contentStore';
 import { EventItem, Lang } from '../types/i18n';
-import { LatexFormula, RichMathText } from './MathText';
+import { MarkdownLatexComposer } from './MarkdownLatexComposer';
 
 interface AdminPageProps {
   lang: Lang;
@@ -146,8 +146,8 @@ function postToDraft(post: BlogPost): PostDraft {
     excerptFa: post.excerpt.fa,
     keyEquation: post.keyEquation ?? '',
     pdfUrl: post.pdfUrl ?? '',
-    bodyEnText: post.body.en.join('\n\n'),
-    bodyFaText: post.body.fa.join('\n\n'),
+    bodyEnText: post.markdown?.en || post.body.en.join('\n\n'),
+    bodyFaText: post.markdown?.fa || post.body.fa.join('\n\n'),
   };
 }
 
@@ -165,6 +165,14 @@ function splitParagraphs(text: string): string[] {
     .split(/\n\s*\n/)
     .map((chunk) => chunk.trim())
     .filter(Boolean);
+}
+
+function formatFileBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 export function AdminPage({
@@ -200,8 +208,10 @@ export function AdminPage({
   // Post editing state
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [postDraft, setPostDraft] = useState<PostDraft>(createEmptyPostDraft);
-  const [showPostPreview, setShowPostPreview] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [pdfUploadProgress, setPdfUploadProgress] = useState<
+    ({ filename: string } & UploadProgress) | null
+  >(null);
 
   // Change password state
   const [currentPw, setCurrentPw] = useState('');
@@ -400,12 +410,21 @@ export function AdminPage({
     }
 
     setUploadingPdf(true);
+    setPdfUploadProgress({ filename: file.name, percent: 0, loaded: 0, total: file.size || 1 });
     setStatusMessage(null);
-    const res = await uploadPdfFile(adminToken, file);
+    const res = await uploadPdfFile(adminToken, file, (progress) => {
+      setPdfUploadProgress({ filename: file.name, ...progress });
+    });
     setUploadingPdf(false);
 
     if (res.ok) {
       setPostDraft((prev) => ({ ...prev, pdfUrl: res.url }));
+      setPdfUploadProgress({
+        filename: res.filename,
+        percent: 100,
+        loaded: file.size,
+        total: file.size,
+      });
       setStatusMessage({
         type: 'success',
         text:
@@ -414,6 +433,7 @@ export function AdminPage({
             : `Uploaded ${res.filename} successfully.`,
       });
     } else {
+      setPdfUploadProgress(null);
       setStatusMessage({ type: 'error', text: res.error });
     }
   };
@@ -451,8 +471,10 @@ export function AdminPage({
       : undefined;
 
     const finalId = editingPostId ?? slugifyId(postDraft.id || titleEn || titleFa);
-    const enParagraphs = splitParagraphs(postDraft.bodyEnText);
-    const faParagraphs = splitParagraphs(postDraft.bodyFaText);
+    const enMarkdown = postDraft.bodyEnText.trim();
+    const faMarkdown = postDraft.bodyFaText.trim();
+    const enParagraphs = splitParagraphs(enMarkdown);
+    const faParagraphs = splitParagraphs(faMarkdown);
 
     const nextPost: BlogPost = {
       id: finalId,
@@ -484,6 +506,14 @@ export function AdminPage({
       ...(postDraft.keyEquation.trim() ? { keyEquation: postDraft.keyEquation.trim() } : {}),
       ...(safePdfUrl ? { pdfUrl: safePdfUrl } : {}),
       ...(existingPost?.table ? { table: existingPost.table } : {}),
+      ...(enMarkdown || faMarkdown
+        ? {
+            markdown: {
+              en: enMarkdown || faMarkdown,
+              fa: faMarkdown || enMarkdown,
+            },
+          }
+        : {}),
       body: {
         en: enParagraphs.length > 0 ? enParagraphs : faParagraphs,
         fa: faParagraphs.length > 0 ? faParagraphs : enParagraphs,
@@ -502,7 +532,7 @@ export function AdminPage({
     if (ok) {
       setEditingPostId(null);
       setPostDraft(createEmptyPostDraft());
-      setShowPostPreview(false);
+      setPdfUploadProgress(null);
     }
   };
 
@@ -1003,7 +1033,7 @@ export function AdminPage({
           )}
 
           {activeTab === 'posts' && (
-            <div className="admin-grid admin-grid-posts">
+            <div className="admin-posts-stack">
               <div className="card admin-panel-card">
                 <div className="admin-card-head">
                   <h3>{lang === 'fa' ? 'فهرست مقاله‌ها' : 'Published Articles'}</h3>
@@ -1013,7 +1043,7 @@ export function AdminPage({
                     onClick={() => {
                       setEditingPostId(null);
                       setPostDraft(createEmptyPostDraft());
-                      setShowPostPreview(false);
+                      setPdfUploadProgress(null);
                     }}
                   >
                     <Plus size={14} aria-hidden="true" />
@@ -1025,10 +1055,10 @@ export function AdminPage({
                   <p className="admin-empty">
                     {lang === 'fa'
                       ? 'هیچ نوشته‌ای در وبلاگ نیست. اولین مقاله را اضافه کنید.'
-                      : 'No blog posts yet. Add your first article using the form.'}
+                      : 'No blog posts yet. Add your first article using the interactive editor below.'}
                   </p>
                 ) : (
-                  <div className="admin-list">
+                  <div className="admin-list admin-list-horizontal">
                     {posts.map((post, index) => (
                       <div
                         key={post.id}
@@ -1066,7 +1096,7 @@ export function AdminPage({
                             onClick={() => {
                               setEditingPostId(post.id);
                               setPostDraft(postToDraft(post));
-                              setShowPostPreview(false);
+                              setPdfUploadProgress(null);
                             }}
                           >
                             <Pencil size={13} aria-hidden="true" />
@@ -1093,29 +1123,13 @@ export function AdminPage({
                   <h3>
                     {editingPostId
                       ? lang === 'fa'
-                        ? 'ویرایش مقاله'
-                        : 'Edit Blog Post'
+                        ? 'ویرایشگر تعاملی مقاله'
+                        : 'Interactive Post Editor'
                       : lang === 'fa'
-                        ? 'افزودن مقاله‌ی جدید'
+                        ? 'نوشتن مقاله‌ی جدید'
                         : 'Write New Blog Post'}
                   </h3>
                   <div className="admin-head-actions">
-                    <button
-                      type="button"
-                      className="faculty-copy-btn"
-                      onClick={() => setShowPostPreview((prev) => !prev)}
-                    >
-                      <Eye size={13} aria-hidden="true" />
-                      <span>
-                        {showPostPreview
-                          ? lang === 'fa'
-                            ? 'بستن پیش‌نمایش'
-                            : 'Hide Preview'
-                          : lang === 'fa'
-                            ? 'پیش‌نمایش فرمول‌ها'
-                            : 'Preview Math'}
-                      </span>
-                    </button>
                     {editingPostId && (
                       <button
                         type="button"
@@ -1123,7 +1137,7 @@ export function AdminPage({
                         onClick={() => {
                           setEditingPostId(null);
                           setPostDraft(createEmptyPostDraft());
-                          setShowPostPreview(false);
+                          setPdfUploadProgress(null);
                         }}
                       >
                         {lang === 'fa' ? 'انصراف' : 'Cancel'}
@@ -1290,8 +1304,8 @@ export function AdminPage({
                         <span>
                           {uploadingPdf
                             ? lang === 'fa'
-                              ? 'در حال آپلود...'
-                              : 'Uploading...'
+                              ? `در حال آپلود (${pdfUploadProgress?.percent ?? 0}%)`
+                              : `Uploading (${pdfUploadProgress?.percent ?? 0}%)`
                             : lang === 'fa'
                               ? 'آپلود PDF'
                               : 'Upload PDF'}
@@ -1311,59 +1325,62 @@ export function AdminPage({
                         />
                       </label>
                     </div>
-                  </div>
 
-                  <label className="admin-field admin-span-2">
-                    <span>
-                      {lang === 'fa'
-                        ? 'متن مقاله فارسی (پاراگراف‌ها را با یک خط خالی جدا کنید؛ فرمول درون‌متنی با $...$)'
-                        : 'Persian Body (separate paragraphs with a blank line; inline math with $...$)'}
-                    </span>
-                    <textarea
-                      rows={6}
-                      value={postDraft.bodyFaText}
-                      onChange={(e) => setPostDraft((p) => ({ ...p, bodyFaText: e.target.value }))}
-                    />
-                  </label>
-
-                  <label className="admin-field admin-span-2">
-                    <span>
-                      {lang === 'fa'
-                        ? 'متن مقاله انگلیسی (پاراگراف‌ها را با یک خط خالی جدا کنید؛ فرمول درون‌متنی با $...$)'
-                        : 'English Body (separate paragraphs with a blank line; inline math with $...$)'}
-                    </span>
-                    <textarea
-                      rows={6}
-                      dir="ltr"
-                      value={postDraft.bodyEnText}
-                      onChange={(e) => setPostDraft((p) => ({ ...p, bodyEnText: e.target.value }))}
-                    />
-                  </label>
-                </div>
-
-                {showPostPreview && (
-                  <div className="admin-math-preview">
-                    <span className="faculty-section-label">
-                      {lang === 'fa' ? 'پیش‌نمایش زنده‌ی فرمول‌ها' : 'Live KaTeX Preview'}
-                    </span>
-                    {postDraft.keyEquation.trim() && (
-                      <div className="blog-equation-box">
-                        <div className="blog-equation-code" dir="ltr">
-                          <LatexFormula math={postDraft.keyEquation.trim()} displayMode />
+                    {pdfUploadProgress && (
+                      <div className="admin-upload-progress" style={{ marginTop: 8 }}>
+                        <div className="admin-upload-progress-meta">
+                          <span className="admin-upload-filename">{pdfUploadProgress.filename}</span>
+                          <span className="tabular-nums">
+                            {pdfUploadProgress.percent}% · {formatFileBytes(pdfUploadProgress.loaded)} /{' '}
+                            {formatFileBytes(pdfUploadProgress.total)}
+                          </span>
+                        </div>
+                        <div
+                          className="admin-progress-track"
+                          role="progressbar"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={pdfUploadProgress.percent}
+                        >
+                          <div
+                            className={`admin-progress-fill${pdfUploadProgress.percent === 100 && !uploadingPdf ? ' done' : ''}`}
+                            style={{ width: `${pdfUploadProgress.percent}%` }}
+                          />
                         </div>
                       </div>
                     )}
-                    <div className="admin-preview-prose">
-                      {splitParagraphs(lang === 'fa' ? postDraft.bodyFaText : postDraft.bodyEnText).map(
-                        (para, idx) => (
-                          <p key={idx}>
-                            <RichMathText text={para} />
-                          </p>
-                        )
-                      )}
-                    </div>
                   </div>
-                )}
+
+                  <div className="admin-field admin-span-2">
+                    <span>
+                      {lang === 'fa'
+                        ? 'ویرایشگر تعاملی Markdown و LaTeX (پیش‌نمایش زنده در سمت مقابل)'
+                        : 'Interactive Markdown & LaTeX Composer (Live Split Preview)'}
+                    </span>
+                    <MarkdownLatexComposer
+                      uiLang={lang}
+                      valueFa={postDraft.bodyFaText}
+                      valueEn={postDraft.bodyEnText}
+                      onChangeFa={(val) => setPostDraft((p) => ({ ...p, bodyFaText: val }))}
+                      onChangeEn={(val) => setPostDraft((p) => ({ ...p, bodyEnText: val }))}
+                      previewMeta={{
+                        categoryLabelFa: postDraft.categoryLabelFa,
+                        categoryLabelEn: postDraft.categoryLabelEn,
+                        dateFa: postDraft.dateFa,
+                        dateEn: postDraft.dateEn,
+                        authorFa: postDraft.authorFa,
+                        authorEn: postDraft.authorEn,
+                        titleFa: postDraft.titleFa,
+                        titleEn: postDraft.titleEn,
+                        excerptFa: postDraft.excerptFa,
+                        excerptEn: postDraft.excerptEn,
+                        keyEquation: postDraft.keyEquation,
+                      }}
+                      isBackendLive={isBackendLive}
+                      adminToken={adminToken}
+                    />
+                  </div>
+                </div>
 
                 <div className="btns" style={{ marginTop: 18 }}>
                   <button type="submit" className="btn" disabled={saving || uploadingPdf}>

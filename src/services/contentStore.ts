@@ -245,28 +245,105 @@ export async function saveLiveContent(
   };
 }
 
+export interface UploadProgress {
+  percent: number;
+  loaded: number;
+  total: number;
+}
+
+export type UploadResult =
+  | { ok: true; url: string; filename: string; kind: 'pdf' | 'image' | 'video' }
+  | { ok: false; error: string };
+
+function uploadViaXhr(
+  fieldName: 'pdf' | 'media',
+  token: string,
+  file: File,
+  onProgress?: (progress: UploadProgress) => void
+): Promise<UploadResult> {
+  return new Promise((resolve) => {
+    const formData = new FormData();
+    formData.append(fieldName, file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', './api/upload.php', true);
+    xhr.setRequestHeader('Accept', 'application/json');
+    if (token) {
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      xhr.setRequestHeader('X-Admin-Token', token);
+    }
+
+    xhr.upload.onprogress = (evt) => {
+      if (!onProgress) return;
+      const total = evt.lengthComputable && evt.total > 0 ? evt.total : file.size || 1;
+      const percent = Math.min(100, Math.max(0, Math.round((evt.loaded / total) * 100)));
+      onProgress({ percent, loaded: evt.loaded, total });
+    };
+
+    xhr.onload = () => {
+      let data: Record<string, unknown> | null = null;
+      try {
+        const parsed: unknown = JSON.parse(xhr.responseText);
+        if (parsed && typeof parsed === 'object') {
+          data = parsed as Record<string, unknown>;
+        }
+      } catch {
+        data = null;
+      }
+
+      if (xhr.status >= 200 && xhr.status < 300 && data && data.ok === true && typeof data.url === 'string') {
+        onProgress?.({ percent: 100, loaded: file.size, total: file.size });
+        const rawKind = data.kind;
+        const kind: 'pdf' | 'image' | 'video' =
+          rawKind === 'video' ? 'video' : rawKind === 'image' ? 'image' : 'pdf';
+        resolve({
+          ok: true,
+          url: data.url,
+          filename: typeof data.filename === 'string' ? data.filename : file.name,
+          kind,
+        });
+        return;
+      }
+
+      resolve({
+        ok: false,
+        error:
+          typeof data?.error === 'string'
+            ? data.error
+            : `Upload failed (HTTP ${xhr.status || 'network error'}).`,
+      });
+    };
+
+    xhr.onerror = () => {
+      resolve({ ok: false, error: 'Network error during file upload.' });
+    };
+
+    xhr.onabort = () => {
+      resolve({ ok: false, error: 'Upload cancelled.' });
+    };
+
+    onProgress?.({ percent: 0, loaded: 0, total: file.size || 1 });
+    xhr.send(formData);
+  });
+}
+
 export async function uploadPdfFile(
   token: string,
-  file: File
+  file: File,
+  onProgress?: (progress: UploadProgress) => void
 ): Promise<{ ok: true; url: string; filename: string } | { ok: false; error: string }> {
-  const formData = new FormData();
-  formData.append('pdf', file);
-
-  const res = await fetch('./api/upload.php', {
-    method: 'POST',
-    headers: buildAuthHeaders(token, { Accept: 'application/json' }),
-    body: formData,
-  });
-  const data = await parseJsonSafe(res);
-  if (res.ok && data && data.ok === true && typeof data.url === 'string') {
-    return {
-      ok: true,
-      url: data.url,
-      filename: typeof data.filename === 'string' ? data.filename : 'document.pdf',
-    };
+  const res = await uploadViaXhr('pdf', token, file, onProgress);
+  if (res.ok) {
+    return { ok: true, url: res.url, filename: res.filename };
   }
-  return {
-    ok: false,
-    error: typeof data?.error === 'string' ? data.error : 'PDF upload failed.',
-  };
+  return res;
 }
+
+export async function uploadMediaFile(
+  token: string,
+  file: File,
+  onProgress?: (progress: UploadProgress) => void
+): Promise<UploadResult> {
+  return uploadViaXhr('media', token, file, onProgress);
+}
+

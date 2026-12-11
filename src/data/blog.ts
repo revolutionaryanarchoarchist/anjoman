@@ -30,6 +30,10 @@ export interface BlogPost {
   keyEquation?: string;
   table?: BlogTable;
   pdfUrl?: string;
+  markdown?: {
+    en: string;
+    fa: string;
+  };
   body: {
     en: string[];
     fa: string[];

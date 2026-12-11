@@ -15,6 +15,8 @@ import {
 } from '../data/blog';
 import { sanitizeSafeUrl } from '../services/contentStore';
 import { Lang } from '../types/i18n';
+import { compileLatexMarkdown } from '../utils/latexMarkdown';
+import { MathContent } from './MathContent';
 import { LatexFormula, RichMathText } from './MathText';
 
 interface BlogPageProps {
@@ -50,6 +52,8 @@ export function BlogPage({ lang, posts, onNavigateHome }: BlogPageProps) {
         post.categoryLabel.fa,
         post.author.en,
         post.author.fa,
+        post.markdown?.en ?? '',
+        post.markdown?.fa ?? '',
         ...(post.body.en ?? []),
         ...(post.body.fa ?? []),
       ]
@@ -66,6 +70,25 @@ export function BlogPage({ lang, posts, onNavigateHome }: BlogPageProps) {
   );
 
   const activePdfUrl = sanitizeSafeUrl(activePost?.pdfUrl);
+
+  const compiledActiveMarkdown = useMemo(() => {
+    if (!activePost?.markdown) return null;
+    const raw =
+      activePost.markdown[lang]?.trim() ||
+      activePost.markdown[lang === 'fa' ? 'en' : 'fa']?.trim() ||
+      '';
+    if (!raw) return null;
+    const usedLang: Lang = activePost.markdown[lang]?.trim()
+      ? lang
+      : lang === 'fa'
+        ? 'en'
+        : 'fa';
+    return compileLatexMarkdown(raw, {
+      fallbackSlug: activePost.id,
+      defaultDir: usedLang === 'fa' ? 'rtl' : 'ltr',
+      defaultLang: usedLang,
+    });
+  }, [activePost, lang]);
 
   const activeIndex = activePost
     ? posts.findIndex((p) => p.id === activePost.id)
@@ -138,12 +161,14 @@ export function BlogPage({ lang, posts, onNavigateHome }: BlogPageProps) {
                 )}
 
                 <div className="blog-article-body">
-                  {activePost.body[lang].map((paragraph, idx) => (
-                    <div key={idx} className="blog-article-chunk">
-                      <p>
-                        <RichMathText text={paragraph} />
-                      </p>
-                      {idx === 1 && activePost.table && (
+                  {compiledActiveMarkdown ? (
+                    <>
+                      <MathContent
+                        html={compiledActiveMarkdown.html}
+                        dir={compiledActiveMarkdown.meta.dir}
+                        lang={compiledActiveMarkdown.meta.lang}
+                      />
+                      {activePost.table && (
                         <div className="blog-table-wrap">
                           <table className="blog-table">
                             <thead>
@@ -169,8 +194,42 @@ export function BlogPage({ lang, posts, onNavigateHome }: BlogPageProps) {
                           </table>
                         </div>
                       )}
-                    </div>
-                  ))}
+                    </>
+                  ) : (
+                    activePost.body[lang].map((paragraph, idx) => (
+                      <div key={idx} className="blog-article-chunk">
+                        <p>
+                          <RichMathText text={paragraph} />
+                        </p>
+                        {idx === 1 && activePost.table && (
+                          <div className="blog-table-wrap">
+                            <table className="blog-table">
+                              <thead>
+                                <tr>
+                                  {activePost.table.headers[lang].map((head, hIdx) => (
+                                    <th key={hIdx} scope="col">
+                                      {head}
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {activePost.table.rows.map((row, rIdx) => (
+                                  <tr key={rIdx}>
+                                    {row[lang].map((cell, cIdx) => (
+                                      <td key={cIdx} className="tabular-nums">
+                                        {cell}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
                 </div>
 
                 {activePdfUrl && (

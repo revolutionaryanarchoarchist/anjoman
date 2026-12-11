@@ -121,6 +121,17 @@ function validate_posts($input): array {
       $item['keyEquation'] = trim($post['keyEquation']);
     }
 
+    if (isset($post['markdown']) && is_array($post['markdown'])) {
+      $mdEn = isset($post['markdown']['en']) && is_string($post['markdown']['en']) ? trim($post['markdown']['en']) : '';
+      $mdFa = isset($post['markdown']['fa']) && is_string($post['markdown']['fa']) ? trim($post['markdown']['fa']) : '';
+      if ($mdEn !== '' || $mdFa !== '') {
+        $item['markdown'] = [
+          'en' => $mdEn,
+          'fa' => $mdFa,
+        ];
+      }
+    }
+
     if (isset($post['pdfUrl']) && is_string($post['pdfUrl']) && trim($post['pdfUrl']) !== '') {
       $safePdf = sanitize_safe_url($post['pdfUrl']);
       if ($safePdf === '') {
