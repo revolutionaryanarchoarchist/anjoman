@@ -3,6 +3,7 @@ import { AdminPage } from './components/AdminPage';
 import { BendingGridCanvas } from './components/BendingGridCanvas';
 import { BlogPage } from './components/BlogPage';
 import { FacultyPage } from './components/FacultyPage';
+import { GameOfLifePage } from './components/GameOfLifePage';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
 import { BLOG_POSTS, BlogPost } from './data/blog';
@@ -39,6 +40,9 @@ function getInitialPage(): Page {
     }
     if (hash === '#/admin' || hash === '#admin') {
       return 'admin';
+    }
+    if (hash === '#/life' || hash === '#life') {
+      return 'life';
     }
   }
   return 'home';
@@ -82,6 +86,11 @@ export default function App() {
     } else if (page === 'admin') {
       document.title =
         lang === 'fa' ? 'مدیریت | انجمن فیزیک زروان' : 'Admin | Zarvan Physics Society';
+    } else if (page === 'life') {
+      document.title =
+        lang === 'fa'
+          ? 'بازی زندگی کانوی | انجمن فیزیک زروان'
+          : "Conway's Game of Life | Zarvan Physics Society";
     } else {
       document.title = SITE_META.title[lang];
     }
@@ -110,6 +119,8 @@ export default function App() {
         setPage('blog');
       } else if (hash === '#/admin' || hash === '#admin') {
         setPage('admin');
+      } else if (hash === '#/life' || hash === '#life') {
+        setPage('life');
       } else {
         setPage('home');
       }
@@ -146,6 +157,14 @@ export default function App() {
     setPage('admin');
     if (window.location.hash !== '#/admin') {
       window.history.pushState(null, '', '#/admin');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleNavigateLife = useCallback(() => {
+    setPage('life');
+    if (window.location.hash !== '#/life') {
+      window.history.pushState(null, '', '#/life');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -204,7 +223,7 @@ export default function App() {
         onNavigateBlog={handleNavigateBlog}
       />
 
-      <main id="top">
+      <main id="top" className={page === 'life' ? 'life-main' : undefined}>
         {page === 'faculty' ? (
           <FacultyPage lang={lang} onNavigateHome={handleNavigateHomeSection} />
         ) : page === 'blog' ? (
@@ -224,6 +243,12 @@ export default function App() {
             onContentChange={handleContentChange}
             onNavigateHome={handleNavigateHomeSection}
           />
+        ) : page === 'life' ? (
+          <GameOfLifePage
+            lang={lang}
+            theme={theme}
+            onNavigateHome={handleNavigateHomeSection}
+          />
         ) : (
           <HomePage
             lang={lang}
@@ -233,51 +258,61 @@ export default function App() {
         )}
       </main>
 
-      <footer className="site-footer">
-        <span>{SITE_META.footer[lang]}</span>
-        <div className="footer-links">
-          {page !== 'home' && (
+      {page !== 'life' && (
+        <footer className="site-footer">
+          <span>{SITE_META.footer[lang]}</span>
+          <div className="footer-links">
+            {page !== 'home' && (
+              <button
+                type="button"
+                className="faculty-back"
+                style={{ marginBottom: 0 }}
+                onClick={() => handleNavigateHomeSection('top')}
+              >
+                {lang === 'fa' ? 'صفحه‌ی اصلی' : 'Home'}
+              </button>
+            )}
+            {page !== 'faculty' && (
+              <button
+                type="button"
+                className="faculty-back"
+                style={{ marginBottom: 0 }}
+                onClick={handleNavigateFaculty}
+              >
+                {lang === 'fa' ? 'اعضای هیئت علمی' : 'Faculty Directory'}
+              </button>
+            )}
+            {page !== 'blog' && (
+              <button
+                type="button"
+                className="faculty-back"
+                style={{ marginBottom: 0 }}
+                onClick={handleNavigateBlog}
+              >
+                {SITE_META.nav.blog[lang]}
+              </button>
+            )}
             <button
               type="button"
               className="faculty-back"
               style={{ marginBottom: 0 }}
-              onClick={() => handleNavigateHomeSection('top')}
+              onClick={handleNavigateLife}
             >
-              {lang === 'fa' ? 'صفحه‌ی اصلی' : 'Home'}
+              {lang === 'fa' ? 'بازی زندگی کانوی' : 'Game of Life'}
             </button>
-          )}
-          {page !== 'faculty' && (
-            <button
-              type="button"
-              className="faculty-back"
-              style={{ marginBottom: 0 }}
-              onClick={handleNavigateFaculty}
-            >
-              {lang === 'fa' ? 'اعضای هیئت علمی' : 'Faculty Directory'}
-            </button>
-          )}
-          {page !== 'blog' && (
-            <button
-              type="button"
-              className="faculty-back"
-              style={{ marginBottom: 0 }}
-              onClick={handleNavigateBlog}
-            >
-              {SITE_META.nav.blog[lang]}
-            </button>
-          )}
-          {page !== 'admin' && (
-            <button
-              type="button"
-              className="faculty-back"
-              style={{ marginBottom: 0 }}
-              onClick={handleNavigateAdmin}
-            >
-              {lang === 'fa' ? 'مدیریت' : 'Admin'}
-            </button>
-          )}
-        </div>
-      </footer>
+            {page !== 'admin' && (
+              <button
+                type="button"
+                className="faculty-back"
+                style={{ marginBottom: 0 }}
+                onClick={handleNavigateAdmin}
+              >
+                {lang === 'fa' ? 'مدیریت' : 'Admin'}
+              </button>
+            )}
+          </div>
+        </footer>
+      )}
     </>
   );
 }

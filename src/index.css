@@ -2807,6 +2807,381 @@ html[lang="fa"] .blog-article-body p {
   }
 }
 
+/* Conway's Game of Life on the background grid */
+.life-grid-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.life-grid-canvas.is-grab {
+  cursor: grab;
+}
+
+.life-grid-canvas.is-grabbing {
+  cursor: grabbing;
+}
+
+.life-main {
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+  min-height: 0;
+}
+
+.life-sidebar-wrap {
+  position: fixed;
+  left: 16px;
+  top: calc(84px + env(safe-area-inset-top, 0px));
+  z-index: 6;
+  width: 268px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.life-hud {
+  pointer-events: auto;
+  width: 100%;
+  max-height: calc(100dvh - 104px - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--panel) 93%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.life-hud.collapsed {
+  width: auto;
+  max-width: 268px;
+}
+
+.life-hud-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.life-hud-titlegroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.life-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.life-back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.life-title {
+  margin: 0;
+  font-family: var(--head);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+html[lang="fa"] .life-title {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.life-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.life-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.life-collapse-btn:hover {
+  border-color: var(--ring);
+}
+
+.life-hud-body {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.life-controls-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.life-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.life-btn:hover {
+  border-color: var(--ring);
+}
+
+.life-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.life-btn.primary:hover {
+  opacity: 0.94;
+}
+
+.life-zoom-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.life-zoom-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.life-param-label {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.life-param-label strong,
+.life-speed strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.life-zoom-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.life-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--head);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.life-mini-btn:hover {
+  border-color: var(--ring);
+}
+
+.life-zoom-block input[type="range"],
+.life-speed input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.life-speed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.life-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 35px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--head);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.life-toggle-btn:hover {
+  border-color: var(--ring);
+}
+
+.life-mode-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.life-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 31px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-family: var(--head);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.life-seg-btn.active {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.life-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.life-preset-btn {
+  min-height: 30px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--dim);
+  font-family: var(--head);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.life-preset-btn:hover {
+  border-color: var(--ring);
+  color: var(--ink);
+}
+
+.life-preset-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+
+.life-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+@media (max-width: 760px) {
+  .life-sidebar-wrap {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+  }
+  .life-hud,
+  .life-hud.collapsed {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    max-height: 48dvh;
+    padding: 12px 14px;
+  }
+  .life-controls-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .life-controls-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

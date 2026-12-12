@@ -2,7 +2,7 @@ export type Lang = 'en' | 'fa';
 
 export type Theme = 'light' | 'dark';
 
-export type Page = 'home' | 'faculty' | 'blog' | 'admin';
+export type Page = 'home' | 'faculty' | 'blog' | 'admin' | 'life';
 
 export interface BilingualText {
   en: string;
