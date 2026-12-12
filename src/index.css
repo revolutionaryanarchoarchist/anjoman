@@ -179,103 +179,29 @@ a {
 }
 
 .logo {
-  font-family: var(--head);
-  font-weight: 700;
-  font-size: 19px;
   color: var(--ink);
   text-decoration: none;
   margin-inline-end: auto;
-  letter-spacing: 0.01em;
+  margin-inline-start: -12px;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  height: 50px;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.logo .mark {
-  flex: none;
-  width: 44px;
-  height: 44px;
+.brand-logo-img {
+  display: block;
+  height: 74px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.mark .o ellipse {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.8;
-}
-
-.mark .nu {
-  fill: var(--accent2);
-}
-
-.mark .el {
-  fill: var(--ink);
-}
-
-.mark .el.b {
-  fill: var(--accent2);
-}
-
-.mark circle {
-  shape-rendering: geometricPrecision;
-}
-
-.wm.en {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 21px;
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-
-.wm i {
-  color: var(--accent);
-  font-style: normal;
-}
-
-.wm.fa i {
-  margin-inline: 0.12em;
-}
-
-.wm.fa {
-  font-family: 'IBM Plex Sans Arabic', 'Rubik', sans-serif;
-  font-weight: 700;
-  font-size: 23px;
-  letter-spacing: 0;
-  line-height: 1.1;
-}
-
-html[lang="fa"] .wm.en,
-html:not([lang="fa"]) .wm.fa {
-  display: none;
-}
-
-.wmbox {
-  display: grid;
-  gap: 5px;
-  justify-items: start;
-}
-
-.sub {
-  font-family: var(--body);
-  font-size: 12px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: var(--dim);
-}
-
-.sub.fa {
-  font-size: 13px;
-  letter-spacing: 0;
-}
-
-html[lang="fa"] .sub.en,
-html:not([lang="fa"]) .sub.fa {
-  display: none;
-}
-
-html[lang="fa"] .logo {
-  font-weight: 800;
-  letter-spacing: 0;
+.brand-logo-img.is-fa {
+  height: 76px;
 }
 
 .site-nav {
@@ -1880,20 +1806,12 @@ html[lang="fa"] .blog-article-body p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .logo {
-    gap: 8px;
+    height: 42px;
+    margin-inline-start: -8px;
   }
-  .logo .mark {
-    width: 36px;
-    height: 36px;
-  }
-  .wm.en {
-    font-size: 18px;
-  }
-  .wm.fa {
-    font-size: 19px;
-  }
-  .sub {
-    font-size: 11px;
+  .brand-logo-img,
+  .brand-logo-img.is-fa {
+    height: 62px;
   }
   .chip:not(.icon) {
     padding: 0 11px;

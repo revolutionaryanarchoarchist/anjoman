@@ -2,8 +2,8 @@ import { BilingualText, EventItem } from '../types/i18n';
 
 export const SITE_META = {
   title: {
-    en: 'Physics Society',
-    fa: 'انجمن فیزیک',
+    en: 'Zarvan Physics Society',
+    fa: 'انجمن فیزیک زروان',
   },
   branch: {
     en: 'Tehran Central',
@@ -18,8 +18,8 @@ export const SITE_META = {
     contact: { en: 'Contact', fa: 'تماس با ما' },
   },
   footer: {
-    en: 'Student Physics Society. Built by students. Islamic Azad University, Central Tehran Branch.',
-    fa: 'انجمن فیزیک دانشجویی. ساخته‌شده توسط دانشجویان. دانشگاه آزاد اسلام واحد تهران مرکزی.',
+    en: 'Zarvan Physics Society. Built by students. Islamic Azad University, Central Tehran Branch.',
+    fa: 'انجمن فیزیک زروان. ساخته‌شده توسط دانشجویان. دانشگاه آزاد اسلامی واحد تهران مرکزی.',
   },
 } as const;
 
@@ -30,8 +30,8 @@ export const HOME_CONTENT = {
       fa: 'جهان را با هم رمزگشایی کنیم',
     },
     lead: {
-      en: 'We’re a student-run physics society for people who want to ask, calculate and build, from quantum mechanics to cosmology.',
-      fa: 'انجمن فیزیک دانشجویی ما برای کسانی است که می‌خواهند بپرسند، محاسبه کنند و بسازند؛ از مکانیک کوانتومی تا کیهان‌شناسی.',
+      en: 'Zarvan Physics Society is a student-run community for people who want to ask, calculate and build, from quantum mechanics to cosmology.',
+      fa: 'انجمن فیزیک زروان برای کسانی است که می‌خواهند بپرسند، محاسبه کنند و بسازند؛ از مکانیک کوانتومی تا کیهان‌شناسی.',
     },
     primaryCta: {
       en: 'Contact us',
@@ -127,8 +127,8 @@ export const HOME_CONTENT = {
   contact: {
     title: { en: 'Contact Info', fa: 'اطلاعات تماس' },
     subtitle: {
-      en: 'Have a question, want to propose a talk, or looking to collaborate with the Physics Society? Reach us directly on Telegram or by email.',
-      fa: 'سؤالی دارید، پیشنهادی برای سخنرانی دارید یا می‌خواهید با انجمن فیزیک همکاری کنید؟ از طریق تلگرام یا ایمیل با ما در ارتباط باشید.',
+      en: 'Have a question, want to propose a talk, or looking to collaborate with Zarvan Physics Society? Reach us directly on Telegram or by email.',
+      fa: 'سؤالی دارید، پیشنهادی برای سخنرانی دارید یا می‌خواهید با انجمن فیزیک زروان همکاری کنید؟ از طریق تلگرام یا ایمیل با ما در ارتباط باشید.',
     },
     telegram: {
       label: { en: 'Telegram', fa: 'تلگرام' },

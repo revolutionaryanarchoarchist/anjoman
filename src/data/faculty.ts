@@ -52,8 +52,8 @@ export interface FacultyMember {
 
 export const FACULTY_PAGE_COPY = {
   backHome: {
-    en: 'Back to Physics Society',
-    fa: 'بازگشت به صفحه‌ی اصلی انجمن',
+    en: 'Back to Zarvan Physics Society',
+    fa: 'بازگشت به صفحه‌ی اصلی انجمن زروان',
   },
   title: {
     en: 'Faculty Directory',
@@ -133,8 +133,8 @@ export const FACULTY_PAGE_COPY = {
       fa: 'همکاری علمی و راهنمایی پژوهشی',
     },
     body: {
-      en: 'Interested in inviting a professor for a weekly Physics Society seminar or discussing research supervision? Reach out via the department portal or coordinate through the society.',
-      fa: 'برای دعوت از استادان جهت سخنرانی‌های هفتگی انجمن فیزیک یا گفت‌وگو درباره‌ی پروژه‌ها و پایان‌نامه‌های پژوهشی، می‌توانید از طریق پورتال دانشکده یا ایمیل انجمن هماهنگ کنید.',
+      en: 'Interested in inviting a professor for a weekly Zarvan Physics Society seminar or discussing research supervision? Reach out via the department portal or coordinate through the society.',
+      fa: 'برای دعوت از استادان جهت سخنرانی‌های هفتگی انجمن فیزیک زروان یا گفت‌وگو درباره‌ی پروژه‌ها و پایان‌نامه‌های پژوهشی، می‌توانید از طریق پورتال دانشکده یا ایمیل انجمن هماهنگ کنید.',
     },
     cta: {
       en: 'Contact the society',
@@ -181,7 +181,7 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     keyPapers: [
       'A Highly Sensitive Spontaneous Raman Spectrometer for the Determination of Concentrations in Gas Mixtures (with Manfred Fink, Review of Scientific Instruments, 1993)',
     ],
-    collaborators: 'Manfred Fink, Malihe Ranjbaran',
+    collaborators: 'Manfred Fink',
     contact: {
       departmentUrl: 'https://sci.iauctb.ac.ir',
       departmentLabel: {
@@ -801,33 +801,6 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     },
   },
   {
-    id: 'malihe-ranjbaran',
-    initials: { en: 'MR', fa: 'م ر' },
-    name: { en: 'Malihe Ranjbaran', fa: 'ملیحه رنجبران' },
-    rank: { en: 'Assistant Professor', fa: 'استادیار' },
-    specialtyGroup: { en: 'Photonics', fa: 'فوتونیک' },
-    area: 'photonics',
-    affiliation: {
-      en: 'Physics Department, IAU Central Tehran Branch',
-      fa: 'گروه فیزیک، دانشگاه آزاد اسلامی واحد تهران مرکز',
-    },
-    researchInterests: {
-      en: ['Nanoparticles', 'Laser Biomedical Applications'],
-      fa: ['نانوذرات', 'کاربردهای زیست‌پزشکی لیزر'],
-    },
-    keyPapers: [
-      'Silver nanoparticles plus green laser against MRSA (first author, with J. Sabbaghzadeh)',
-    ],
-    collaborators: 'Jamshid Sabbaghzadeh',
-    contact: {
-      departmentUrl: 'https://sci.iauctb.ac.ir',
-      departmentLabel: {
-        en: 'IAU Central Tehran · Physics Dept.',
-        fa: 'واحد تهران مرکز · گروه فیزیک',
-      },
-    },
-  },
-  {
     id: 'farshid-nooralishahi',
     initials: { en: 'FN', fa: 'ف ن' },
     name: { en: 'Farshid Nooralishahi', fa: 'فرشید نورعلیشاهی' },
@@ -915,63 +888,6 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     rank: { en: 'Associate Professor', fa: 'دانشیار' },
     specialtyGroup: { en: 'Solid State', fa: 'فیزیک حالت جامد' },
     area: 'solid_state',
-    affiliation: {
-      en: 'Physics Department, IAU Central Tehran Branch',
-      fa: 'گروه فیزیک، دانشگاه آزاد اسلامی واحد تهران مرکز',
-    },
-    contact: {
-      departmentUrl: 'https://sci.iauctb.ac.ir',
-      departmentLabel: {
-        en: 'IAU Central Tehran · Physics Dept.',
-        fa: 'واحد تهران مرکز · گروه فیزیک',
-      },
-    },
-  },
-  {
-    id: 'vahideh-mohaddesi',
-    initials: { en: 'VM', fa: 'و م' },
-    name: { en: 'Vahideh Mohaddesi', fa: 'وحیده محدثی' },
-    rank: { en: 'Assistant Professor', fa: 'استادیار' },
-    specialtyGroup: { en: 'Photonics', fa: 'فوتونیک' },
-    area: 'photonics',
-    affiliation: {
-      en: 'Physics Department, IAU Central Tehran Branch',
-      fa: 'گروه فیزیک، دانشگاه آزاد اسلامی واحد تهران مرکز',
-    },
-    contact: {
-      departmentUrl: 'https://sci.iauctb.ac.ir',
-      departmentLabel: {
-        en: 'IAU Central Tehran · Physics Dept.',
-        fa: 'واحد تهران مرکز · گروه فیزیک',
-      },
-    },
-  },
-  {
-    id: 'saeed-azadian',
-    initials: { en: 'SA', fa: 'س آ' },
-    name: { en: 'Saeed Azadian', fa: 'سعید آزادیان' },
-    rank: { en: 'Assistant Professor', fa: 'استادیار' },
-    specialtyGroup: { en: 'Photonics', fa: 'فوتونیک' },
-    area: 'photonics',
-    affiliation: {
-      en: 'Physics Department, IAU Central Tehran Branch',
-      fa: 'گروه فیزیک، دانشگاه آزاد اسلامی واحد تهران مرکز',
-    },
-    contact: {
-      departmentUrl: 'https://sci.iauctb.ac.ir',
-      departmentLabel: {
-        en: 'IAU Central Tehran · Physics Dept.',
-        fa: 'واحد تهران مرکز · گروه فیزیک',
-      },
-    },
-  },
-  {
-    id: 'hamid-akhratdoust',
-    initials: { en: 'HA', fa: 'ح آ' },
-    name: { en: 'Hamid Akhratdoust', fa: 'حمید آخرت‌دوست' },
-    rank: { en: 'Assistant Professor', fa: 'استادیار' },
-    specialtyGroup: { en: 'Optics & Laser', fa: 'اپتیک و لیزر' },
-    area: 'photonics',
     affiliation: {
       en: 'Physics Department, IAU Central Tehran Branch',
       fa: 'گروه فیزیک، دانشگاه آزاد اسلامی واحد تهران مرکز',

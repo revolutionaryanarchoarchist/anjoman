@@ -442,8 +442,8 @@ export function MarkdownLatexComposer({
     : previewMeta.dateEn.trim() || previewMeta.dateFa.trim();
 
   const displayAuthor = isEditorRtl
-    ? previewMeta.authorFa.trim() || previewMeta.authorEn.trim() || 'انجمن فیزیک'
-    : previewMeta.authorEn.trim() || previewMeta.authorFa.trim() || 'Physics Society';
+    ? previewMeta.authorFa.trim() || previewMeta.authorEn.trim() || 'انجمن فیزیک زروان'
+    : previewMeta.authorEn.trim() || previewMeta.authorFa.trim() || 'Zarvan Physics Society';
 
   const displayExcerpt = isEditorRtl
     ? previewMeta.excerptFa.trim() || previewMeta.excerptEn.trim()

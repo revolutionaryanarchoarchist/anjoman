@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { SITE_META } from '../data/siteContent';
-import { Lang, Page } from '../types/i18n';
+import { Lang, Page, Theme } from '../types/i18n';
 
 interface HeaderProps {
   lang: Lang;
+  theme: Theme;
   page: Page;
   onToggleLang: () => void;
   onToggleTheme: () => void;
@@ -13,8 +14,20 @@ interface HeaderProps {
   onNavigateBlog: () => void;
 }
 
+const BRAND_LOGOS: Record<Lang, Record<Theme, string>> = {
+  en: {
+    light: './assets/aistudio/english_light_324da8b8.png',
+    dark: './assets/aistudio/english_dark_9da5815e.png',
+  },
+  fa: {
+    light: './assets/aistudio/persian_light_2bed475b.png',
+    dark: './assets/aistudio/persian_dark_7e1f3844.png',
+  },
+};
+
 export function Header({
   lang,
+  theme,
   page,
   onToggleLang,
   onToggleTheme,
@@ -62,29 +75,12 @@ export function Header({
             handleHomeNav('top');
           }}
         >
-          <svg className="mark" viewBox="0 0 48 48" aria-hidden="true">
-            <g className="o">
-              <ellipse cx="24" cy="24" rx="21" ry="8" />
-              <ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(60 24 24)" />
-              <ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(120 24 24)" />
-            </g>
-            <circle className="nu" cx="24" cy="24" r="5.5" />
-            <circle className="el" cx="45" cy="24" r="2.8" />
-            <circle className="el b" cx="13.5" cy="5.8" r="2.8" />
-            <circle className="el" cx="13.5" cy="42.2" r="2.8" />
-          </svg>
-          <span className="wmbox">
-            <span className="wm en">
-              PHYS<i>//</i>SOC
-            </span>
-            <span className="wm fa" lang="fa">
-              انجمن<i>//</i>فیزیک
-            </span>
-            <span className="sub en">{SITE_META.branch.en}</span>
-            <span className="sub fa" lang="fa">
-              {SITE_META.branch.fa}
-            </span>
-          </span>
+          <img
+            className={`brand-logo-img ${lang === 'fa' ? 'is-fa' : 'is-en'}`}
+            src={BRAND_LOGOS[lang][theme]}
+            alt={SITE_META.title[lang]}
+            decoding="async"
+          />
         </a>
 
         <nav

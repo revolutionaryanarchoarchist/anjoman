@@ -73,13 +73,15 @@ export default function App() {
     root.dir = lang === 'fa' ? 'rtl' : 'ltr';
     if (page === 'faculty') {
       document.title =
-        lang === 'fa' ? 'اعضای هیئت علمی | انجمن فیزیک' : 'Faculty | Physics Society';
+        lang === 'fa'
+          ? 'اعضای هیئت علمی | انجمن فیزیک زروان'
+          : 'Faculty | Zarvan Physics Society';
     } else if (page === 'blog') {
       document.title =
-        lang === 'fa' ? 'وبلاگ | انجمن فیزیک' : 'Blog | Physics Society';
+        lang === 'fa' ? 'وبلاگ | انجمن فیزیک زروان' : 'Blog | Zarvan Physics Society';
     } else if (page === 'admin') {
       document.title =
-        lang === 'fa' ? 'مدیریت | انجمن فیزیک' : 'Admin | Physics Society';
+        lang === 'fa' ? 'مدیریت | انجمن فیزیک زروان' : 'Admin | Zarvan Physics Society';
     } else {
       document.title = SITE_META.title[lang];
     }
@@ -193,6 +195,7 @@ export default function App() {
 
       <Header
         lang={lang}
+        theme={theme}
         page={page}
         onToggleLang={handleToggleLang}
         onToggleTheme={handleToggleTheme}

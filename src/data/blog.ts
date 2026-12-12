@@ -42,16 +42,16 @@ export interface BlogPost {
 
 export const BLOG_PAGE_COPY = {
   backHome: {
-    en: 'Back to Physics Society',
-    fa: 'بازگشت به صفحه‌ی اصلی انجمن',
+    en: 'Back to Zarvan Physics Society',
+    fa: 'بازگشت به صفحه‌ی اصلی انجمن زروان',
   },
   backToPosts: {
     en: 'All articles',
     fa: 'همه‌ی نوشته‌ها',
   },
   title: {
-    en: 'Physics Society Blog',
-    fa: 'وبلاگ انجمن فیزیک',
+    en: 'Zarvan Physics Society Blog',
+    fa: 'وبلاگ انجمن فیزیک زروان',
   },
   lead: {
     en: 'Essays, lab workshop notes, seminar recaps, and paper club summaries written by students and contributors.',
@@ -128,7 +128,7 @@ export const BLOG_POSTS: BlogPost[] = [
     categoryLabel: { en: 'Essay', fa: 'یادداشت علمی' },
     date: { en: 'Nov 28, 2026', fa: '۷ آذر ۱۴۰۵' },
     readTime: { en: '7 min read', fa: '۷ دقیقه مطالعه' },
-    author: { en: 'Physics Society · Mathematical Physics', fa: 'انجمن فیزیک · فیزیک ریاضی' },
+    author: { en: 'Zarvan Physics Society · Mathematical Physics', fa: 'انجمن فیزیک زروان · فیزیک ریاضی' },
     title: {
       en: 'From Counting Prime Numbers to the Riemann Hypothesis',
       fa: 'از شمردن اعداد اول تا فرضیۀ ریمان',

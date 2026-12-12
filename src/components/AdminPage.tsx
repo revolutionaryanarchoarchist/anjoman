@@ -116,8 +116,8 @@ function createEmptyPostDraft(): PostDraft {
     dateFa: '',
     readTimeEn: '5 min read',
     readTimeFa: '۵ دقیقه مطالعه',
-    authorEn: 'Physics Society',
-    authorFa: 'انجمن فیزیک',
+    authorEn: 'Zarvan Physics Society',
+    authorFa: 'انجمن فیزیک زروان',
     titleEn: '',
     titleFa: '',
     excerptEn: '',
@@ -520,8 +520,8 @@ export function AdminPage({
         fa: postDraft.readTimeFa.trim() || '۵ دقیقه مطالعه',
       },
       author: {
-        en: postDraft.authorEn.trim() || 'Physics Society',
-        fa: postDraft.authorFa.trim() || 'انجمن فیزیک',
+        en: postDraft.authorEn.trim() || 'Zarvan Physics Society',
+        fa: postDraft.authorFa.trim() || 'انجمن فیزیک زروان',
       },
       title: {
         en: titleEn || titleFa,
@@ -648,7 +648,9 @@ export function AdminPage({
         ) : (
           <ArrowLeft size={16} aria-hidden="true" />
         )}
-        <span>{lang === 'fa' ? 'بازگشت به صفحه‌ی اصلی انجمن' : 'Back to Physics Society'}</span>
+        <span>
+          {lang === 'fa' ? 'بازگشت به صفحه‌ی اصلی انجمن زروان' : 'Back to Zarvan Physics Society'}
+        </span>
       </button>
 
       <div className="admin-header">
